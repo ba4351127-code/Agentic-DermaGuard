@@ -55,8 +55,16 @@ class DermaGuardPipeline:
         a2 = _run_module_agent(
             "A2", "backend.agents.a2_diagnosis", image_bytes, metadata
         )
+        a3_metadata = {
+            **metadata,
+            "quality_status": a1.get("quality_status"),
+        }
+
         a3 = _run_module_agent(
-            "A3", "backend.agents.a3_lesion", image_bytes, metadata
+            "A3",
+            "backend.agents.a3_lesion",
+            image_bytes,
+            a3_metadata,
         )
 
         try:
