@@ -1,0 +1,31 @@
+{
+  "model_version": "a0-v1",
+  "img_size": 224,
+  "jpeg_quality": 90,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "t_clf": 0.5,
+  "t_ood": 304.17437744140625,
+  "min_side": 100,
+  "min_std": 3.0,
+  "frr_target_per_rule": 0.005,
+  "backbone": "ResNet50 ImageNet1K_V2, frozen",
+  "classifier": "logistic regression on standardized 2048-d embedding",
+  "ood": "sum of squared whitened PCA(128) components of HAM10000 embeddings, divided by t_ood",
+  "versions": {
+    "torch": "2.14.1",
+    "torchvision": "0.29.1",
+    "scikit_learn": "1.6.1",
+    "numpy": "2.4.6",
+    "pillow": "11.3.0",
+    "joblib": "1.6.0"
+  }
+}

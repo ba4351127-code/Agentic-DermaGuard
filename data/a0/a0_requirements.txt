@@ -1,0 +1,6 @@
+torch==2.14.1
+torchvision==0.29.1
+scikit-learn==1.6.1
+numpy==2.4.6
+pillow==11.3.0
+joblib==1.6.0

@@ -1,0 +1,247 @@
+{
+  "thresholds": {
+    "t_clf": 0.5,
+    "t_ood": 304.17437744140625
+  },
+  "frr_val_all_pct": 0.6179196704428425,
+  "frr_val_halfA_tuned_pct": 0.5149330587023687,
+  "frr_val_halfB_heldout_pct": 0.7209062821833162,
+  "frr_by_class_pct": {
+    "akiec": 0.0,
+    "bcc": 0.0,
+    "bkl": 1.42,
+    "df": 0.0,
+    "mel": 2.34,
+    "nv": 0.31,
+    "vasc": 0.0
+  },
+  "frr_a1_flagged_pct": 2.8846153846153846,
+  "frr_a1_clean_pct": 0.34602076124567477,
+  "n_a1_flagged": 208,
+  "negatives_learned_part": {
+    "textures (unseen images)": 99.667,
+    "objects/animals": 100.0,
+    "objects/animals + dermoscope-style circle": 99.667,
+    "faces": 100.0,
+    "black images": 100.0,
+    "white images": 100.0,
+    "flat gray/colour": 100.0,
+    "noise": 100.0,
+    "gradients": 100.0,
+    "screenshots (synthetic)": 100.0,
+    "documents (synthetic)": 100.0
+  },
+  "auroc_score_valB_vs_negatives": 0.9999990001299832,
+  "max_score_diff_module_vs_offline": 2.807816443584077e-05,
+  "edge_cases": [
+    {
+      "case": "empty bytes",
+      "status": "INVALID",
+      "reason_code": "UNREADABLE",
+      "score": null
+    },
+    {
+      "case": "plain text",
+      "status": "INVALID",
+      "reason_code": "UNREADABLE",
+      "score": null
+    },
+    {
+      "case": "random bytes",
+      "status": "INVALID",
+      "reason_code": "UNREADABLE",
+      "score": null
+    },
+    {
+      "case": "truncated jpeg",
+      "status": "INVALID",
+      "reason_code": "UNREADABLE",
+      "score": null
+    },
+    {
+      "case": "None",
+      "status": "INVALID",
+      "reason_code": "UNREADABLE",
+      "score": null
+    },
+    {
+      "case": "int",
+      "status": "INVALID",
+      "reason_code": "UNREADABLE",
+      "score": null
+    },
+    {
+      "case": "missing file",
+      "status": "INVALID",
+      "reason_code": "UNREADABLE",
+      "score": null
+    },
+    {
+      "case": "tiny 10x10",
+      "status": "INVALID",
+      "reason_code": "TOO_SMALL",
+      "score": null
+    },
+    {
+      "case": "1x1",
+      "status": "INVALID",
+      "reason_code": "TOO_SMALL",
+      "score": null
+    },
+    {
+      "case": "grayscale array",
+      "status": "INVALID",
+      "reason_code": "NOT_DERMOSCOPIC",
+      "score": 0.0
+    },
+    {
+      "case": "rgba array",
+      "status": "INVALID",
+      "reason_code": "NOT_DERMOSCOPIC",
+      "score": 0.0
+    },
+    {
+      "case": "huge 3000x2000",
+      "status": "INVALID",
+      "reason_code": "DEGENERATE",
+      "score": null
+    },
+    {
+      "case": "synthetic black",
+      "status": "INVALID",
+      "reason_code": "DEGENERATE",
+      "score": null
+    },
+    {
+      "case": "synthetic white",
+      "status": "INVALID",
+      "reason_code": "DEGENERATE",
+      "score": null
+    },
+    {
+      "case": "synthetic noise",
+      "status": "INVALID",
+      "reason_code": "NOT_DERMOSCOPIC",
+      "score": 0.0
+    },
+    {
+      "case": "synthetic gradient",
+      "status": "INVALID",
+      "reason_code": "NOT_DERMOSCOPIC",
+      "score": 0.0
+    },
+    {
+      "case": "synthetic screenshot",
+      "status": "INVALID",
+      "reason_code": "NOT_DERMOSCOPIC",
+      "score": 0.0
+    },
+    {
+      "case": "synthetic document",
+      "status": "INVALID",
+      "reason_code": "NOT_DERMOSCOPIC",
+      "score": 0.0
+    }
+  ],
+  "negatives_end_to_end": [
+    {
+      "category": "textures (unseen images)",
+      "n": 25,
+      "rejected_pct": 100.0,
+      "codes": {
+        "NOT_DERMOSCOPIC": "25"
+      }
+    },
+    {
+      "category": "objects/animals",
+      "n": 25,
+      "rejected_pct": 100.0,
+      "codes": {
+        "NOT_DERMOSCOPIC": "25"
+      }
+    },
+    {
+      "category": "objects/animals + dermoscope-style circle",
+      "n": 25,
+      "rejected_pct": 100.0,
+      "codes": {
+        "NOT_DERMOSCOPIC": "25"
+      }
+    },
+    {
+      "category": "faces",
+      "n": 25,
+      "rejected_pct": 100.0,
+      "codes": {
+        "NOT_DERMOSCOPIC": "25"
+      }
+    },
+    {
+      "category": "black images",
+      "n": 25,
+      "rejected_pct": 100.0,
+      "codes": {
+        "DEGENERATE": "25"
+      }
+    },
+    {
+      "category": "white images",
+      "n": 25,
+      "rejected_pct": 100.0,
+      "codes": {
+        "DEGENERATE": "25"
+      }
+    },
+    {
+      "category": "flat gray/colour",
+      "n": 25,
+      "rejected_pct": 100.0,
+      "codes": {
+        "DEGENERATE": "25"
+      }
+    },
+    {
+      "category": "noise",
+      "n": 25,
+      "rejected_pct": 100.0,
+      "codes": {
+        "NOT_DERMOSCOPIC": "25"
+      }
+    },
+    {
+      "category": "gradients",
+      "n": 25,
+      "rejected_pct": 100.0,
+      "codes": {
+        "NOT_DERMOSCOPIC": "25"
+      }
+    },
+    {
+      "category": "screenshots (synthetic)",
+      "n": 25,
+      "rejected_pct": 100.0,
+      "codes": {
+        "NOT_DERMOSCOPIC": "25"
+      }
+    },
+    {
+      "category": "documents (synthetic)",
+      "n": 25,
+      "rejected_pct": 100.0,
+      "codes": {
+        "NOT_DERMOSCOPIC": "25"
+      }
+    }
+  ],
+  "frr_end_to_end_300_valB_pct": 0.6666666666666667,
+  "latency_ms_per_image": 20.61140537261963,
+  "versions": {
+    "torch": "2.14.1",
+    "torchvision": "0.29.1",
+    "scikit_learn": "1.6.1",
+    "numpy": "2.4.6",
+    "pillow": "11.3.0",
+    "joblib": "1.6.0"
+  },
+  "model_version": "a0-v1"
+}

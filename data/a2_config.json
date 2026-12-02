@@ -1,0 +1,32 @@
+{
+  "final_models": [
+    "resnet18",
+    "resnet50",
+    "efficientnet_b0",
+    "densenet121",
+    "mobilenet_v3_large"
+  ],
+  "classes": [
+    "akiec",
+    "bcc",
+    "bkl",
+    "df",
+    "mel",
+    "nv",
+    "vasc"
+  ],
+  "img_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "val_accuracy": 0.8733264675592173,
+  "val_macro_f1": 0.7749649476822518,
+  "temperature": 0.627
+}
