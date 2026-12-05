@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Image | DermaGuard</title>
+    <link rel="stylesheet" href="../static/css/style.css">
+</head>
+
+<body class="upload-page">
+
+    <header class="upload-header">
+        <a href="home.html" class="brand">
+            ✳ Derma<span>Guard</span>
+        </a>
+        <a href="home.html" class="back-link">← Back to Home</a>
+    </header>
+
+    <main class="upload-container">
+
+        <div class="upload-heading">
+            <span class="section-tag">SKIN LESION SCREENING</span>
+            <h1>Upload your <span class="gradient-text">Image</span></h1>
+            <p>Submit a suitable dermoscopic image for AI-assisted screening.</p>
+        </div>
+
+        <!-- Form starts here -->
+        <form id="uploadForm" method="POST" enctype="multipart/form-data">
+
+            <div class="upload-card">
+
+                <div class="upload-icon">↑</div>
+                <h2>Upload Dermoscopic Image</h2>
+                <p>Choose an image from your device</p>
+
+                <label for="skinImage" class="drop-zone">
+                    <div class="drop-icon">＋</div>
+                    <h3>Click to browse image</h3>
+                    <p>Supported formats: JPG, JPEG, PNG</p>
+
+                    <input type="file" id="skinImage" name="file" accept=".jpg,.jpeg,.png" required>
+                </label>
+
+                <div id="previewContainer" class="preview-container">
+                    <img id="imagePreview" alt="Selected skin image preview">
+                    <p id="fileName"></p>
+                </div>
+
+                <div class="patient-details">
+                    <h2>Additional Context <span>(Optional)</span></h2>
+
+                    <div class="form-grid">
+
+                        <div class="form-group">
+                            <label for="age">Age</label>
+                            <input type="number" id="age" name="age" min="1" max="120" placeholder="Enter age">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sex">Sex</label>
+                            <select id="sex" name="sex">
+                                <option value="">Select</option>
+                                <option value="female">Female</option>
+                                <option value="male">Male</option>
+                                <option value="other">Other</option>
+                                <option value="prefer_not_to_say">Prefer not to say</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="location">Lesion Location</label>
+                            <input type="text" id="location" name="lesion_location" placeholder="e.g. Arm, Face, Back">
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="upload-disclaimer">
+                    <strong>Important:</strong>
+                    DermaGuard is a screening-support tool, not a substitute
+                    for professional medical diagnosis.
+                </div>
+
+                <button type="submit" class="upload-button">
+                    Continue to AI Screening →
+                </button>
+
+                <p id="uploadMessage" class="upload-message"></p>
+
+            </div>
+
+        </form>
+        <!-- Form ends here -->
+
+    </main>
+
+    <script src="../static/js/main.js"></script>
+</body>
+
+</html>

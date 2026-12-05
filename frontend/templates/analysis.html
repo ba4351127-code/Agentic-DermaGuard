@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Analysis | DermaGuard</title>
+    <link rel="stylesheet" href="../static/css/style.css">
+</head>
+
+<body class="analysis-page">
+
+    <header class="upload-header">
+        <a href="home.html" class="brand">
+            ✳ Derma<span>Guard</span>
+        </a>
+        <a href="upload.html" class="back-link">← Back to Upload</a>
+    </header>
+
+    <main class="analysis-container">
+
+        <section class="analysis-heading">
+            <span class="section-tag">AI-POWERED SCREENING</span>
+            <h1>Analysis <span class="gradient-text">Overview</span></h1>
+            <p>Your image will be evaluated through our specialized AI agents.</p>
+        </section>
+
+        <section class="analysis-card">
+
+            <div class="analysis-icon">✳</div>
+
+            <h2>Analysis is awaiting backend integration</h2>
+
+            <p>
+                Your image has been received by the frontend.
+                AI screening will begin once the backend pipeline
+                and diagnosis model are integrated.
+            </p>
+
+            <!-- Uploaded image preview -->
+            <div class="uploaded-image-card">
+                <h3>Uploaded Image</h3>
+
+                <img id="uploadedImage" src="" alt="Uploaded skin lesion image"
+                    style="max-width: 240px; display: none; border-radius: 12px;">
+
+                <p id="imageFileName"></p>
+            </div>
+
+            <!-- Patient context -->
+            <div class="provided-context">
+                <h3>Provided Context</h3>
+
+                <p id="analysisAge">Age: Not provided</p>
+                <p id="analysisSex">Sex: Not provided</p>
+                <p id="analysisLocation">Lesion Location: Not provided</p>
+            </div>
+
+            <!-- Complete Multi-Agent Workflow -->
+            <section class="workflow-section">
+
+                <div class="workflow-title">
+                    <span class="section-tag">MULTI-AGENT PIPELINE</span>
+                    <h2>How Our AI Agents Work</h2>
+                    <p>
+                        Seven specialized agents collaborate to provide
+                        a structured skin lesion screening assessment.
+                    </p>
+                </div>
+
+                <div class="workflow-container">
+
+                    <!-- A0: Input Validation -->
+                    <div class="workflow-node" data-agent="A0">
+                        <div class="workflow-number">A0</div>
+                        <div class="workflow-info">
+                            <span class="agent-category">INPUT GATE</span>
+                            <h3>Input Validation Agent</h3>
+                            <p>Validates image format, input integrity and dermoscopic suitability.</p>
+                            <span class="workflow-status">Awaiting Backend</span>
+                        </div>
+                    </div>
+
+                    <div class="workflow-connector">
+                        <span>ACCEPT</span>
+                    </div>
+
+                    <!-- A1: Image Quality -->
+                    <div class="workflow-node" data-agent="A1">
+                        <div class="workflow-number">A1</div>
+                        <div class="workflow-info">
+                            <span class="agent-category">IMAGE ASSESSMENT</span>
+                            <h3>Image Quality Agent</h3>
+                            <p>Evaluates blur, brightness, contrast, glare and image quality issues.</p>
+                            <span class="workflow-status">Awaiting Backend</span>
+                        </div>
+                    </div>
+
+                    <div class="workflow-connector">
+                        <span>PASS</span>
+                    </div>
+
+                    <!-- A2: Diagnosis -->
+                    <div class="workflow-node" data-agent="A2">
+                        <div class="workflow-number">A2</div>
+                        <div class="workflow-info">
+                            <span class="agent-category">MODEL ANALYSIS</span>
+                            <h3>Diagnosis Agent</h3>
+                            <p>Processes the image using the skin lesion diagnosis model.</p>
+                            <span class="workflow-status">Awaiting Backend</span>
+                        </div>
+                    </div>
+
+                    <div class="workflow-connector">
+                        <span>CONTINUE</span>
+                    </div>
+
+                    <!-- A3: Lesion Analysis -->
+                    <div class="workflow-node" data-agent="A3">
+                        <div class="workflow-number">A3</div>
+                        <div class="workflow-info">
+                            <span class="agent-category">LESION ASSESSMENT</span>
+                            <h3>Lesion Analysis Agent</h3>
+                            <p>Analyzes lesion-related image characteristics and visual features.</p>
+                            <span class="workflow-status">Awaiting Backend</span>
+                        </div>
+                    </div>
+
+                    <div class="workflow-connector">
+                        <span>CONTINUE</span>
+                    </div>
+
+                    <!-- A4: Context Analysis -->
+                    <div class="workflow-node" data-agent="A4">
+                        <div class="workflow-number">A4</div>
+                        <div class="workflow-info">
+                            <span class="agent-category">CONTEXT EVALUATION</span>
+                            <h3>Context Analysis Agent</h3>
+                            <p>Evaluates patient context, missing information, invalid fields and conflicts.</p>
+                            <span class="workflow-status">Awaiting Backend</span>
+                        </div>
+                    </div>
+
+                    <div class="workflow-connector">
+                        <span>CONTINUE</span>
+                    </div>
+
+                    <!-- A5: Safety Review -->
+                    <div class="workflow-node" data-agent="A5">
+                        <div class="workflow-number">A5</div>
+                        <div class="workflow-info">
+                            <span class="agent-category">SAFETY EVALUATION</span>
+                            <h3>Safety Review Agent</h3>
+                            <p>Reviews safety conditions, risk indicators and screening-related concerns.</p>
+                            <span class="workflow-status">Awaiting Backend</span>
+                        </div>
+                    </div>
+
+                    <div class="workflow-connector">
+                        <span>CONTINUE</span>
+                    </div>
+
+                    <!-- A6: Coordinator -->
+                    <div class="workflow-node coordinator-node" data-agent="A6">
+                        <div class="workflow-number">A6</div>
+                        <div class="workflow-info">
+                            <span class="agent-category">FINAL COORDINATION</span>
+                            <h3>Coordinator Agent</h3>
+                            <p>Combines available agent outputs and coordinates the final screening decision.</p>
+                            <span class="workflow-status">Awaiting Backend</span>
+                        </div>
+                    </div>
+
+                    <!-- Final Output -->
+                    <div class="workflow-connector">
+                        <span>FINAL DECISION</span>
+                    </div>
+
+                    <div class="workflow-output">
+                        <div class="output-icon">✓</div>
+                        <div>
+                            <h3>Final Screening Output</h3>
+                            <p>Consolidated result from the multi-agent screening pipeline.</p>
+                            <span class="workflow-status">Awaiting Backend</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Exception Branches -->
+                <div class="workflow-branches">
+
+                    <div class="branch-card rejection-branch">
+                        <span class="branch-label">A0 · REJECT</span>
+                        <h4>Invalid Input</h4>
+                        <p>Input validation failed. The pipeline stops and downstream agents are not executed.</p>
+                        <span class="workflow-status">INVALID_INPUT</span>
+                    </div>
+
+                    <div class="branch-card reimage-branch">
+                        <span class="branch-label">A1 · RE_IMAGE</span>
+                        <h4>Image Quality Failed</h4>
+                        <p>Image quality requirements were not met. The user needs to upload a new image.</p>
+                        <span class="workflow-status">New Image Required</span>
+                    </div>
+
+                </div>
+            </section>
+            <div class="analysis-note">
+                <strong>Important:</strong>
+                No diagnosis has been generated. This page is displaying
+                the uploaded information only; AI screening is not connected yet.
+            </div>
+
+            <a href="upload.html" class="upload-button analysis-back-button">
+                Back to Upload
+            </a>
+
+        </section>
+
+    </main>
+
+    <script src="../static/js/main.js"></script>
+</body>
+
+</html>

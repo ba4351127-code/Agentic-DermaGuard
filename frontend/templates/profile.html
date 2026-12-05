@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | DermaGuard</title>
+    <link rel="stylesheet" href="../static/css/style.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7ff;
+            color: #0F2A44;
+        }
+
+        .profile-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .profile-sidebar {
+            width: 240px;
+            flex-shrink: 0;
+            background: #0F2A44;
+            color: white;
+            padding: 28px 18px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .profile-brand {
+            color: white;
+            font-size: 21px;
+            font-weight: bold;
+            text-decoration: none;
+            margin-bottom: 55px;
+        }
+
+        .profile-brand span {
+            color: #b9c9ff;
+        }
+
+        .sidebar-label {
+            color: #a9bdd7;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin: 0 10px 15px;
+        }
+
+        .profile-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .profile-nav a {
+            color: #e5edff;
+            text-decoration: none;
+            padding: 13px 12px;
+            border-radius: 9px;
+            font-size: 13px;
+        }
+
+        .profile-nav a:hover,
+        .profile-nav a.active {
+            background: #244575;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, .2);
+            padding-top: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .sidebar-bottom a {
+            color: #e5edff;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .profile-main {
+            flex: 1;
+            min-width: 0;
+            padding: 30px 36px;
+        }
+
+        .profile-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .profile-topbar h1 {
+            font-size: 24px;
+        }
+
+        .account-label {
+            font-size: 13px;
+            color: #526783;
+        }
+
+        .profile-heading {
+            margin-bottom: 25px;
+        }
+
+        .profile-heading span {
+            color: #537dff;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .profile-heading h2 {
+            font-size: 30px;
+            margin: 12px 0;
+        }
+
+        .profile-heading p {
+            color: #718096;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .profile-card {
+            background: white;
+            border: 1px solid #e0e7f3;
+            border-radius: 14px;
+            padding: 28px;
+            margin-bottom: 22px;
+        }
+
+        .profile-card h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .profile-avatar-section {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #edf0f7;
+            margin-bottom: 25px;
+        }
+
+        .profile-avatar {
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4778ff, #c77bdb);
+            display: grid;
+            place-items: center;
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .avatar-details h4 {
+            font-size: 17px;
+            margin-bottom: 6px;
+        }
+
+        .avatar-details p {
+            color: #718096;
+            font-size: 12px;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px;
+        }
+
+        .profile-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 9px;
+        }
+
+        .profile-field input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #dce3f0;
+            border-radius: 9px;
+            background: #f9faff;
+            color: #526783;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .profile-field input:disabled {
+            cursor: not-allowed;
+        }
+
+        .security-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 18px 0;
+            border-top: 1px solid #edf0f7;
+        }
+
+        .security-row h4 {
+            font-size: 14px;
+            margin-bottom: 6px;
+        }
+
+        .security-row p {
+            color: #718096;
+            font-size: 12px;
+        }
+
+        .security-status {
+            color: #537dff;
+            background: #edf1ff;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .profile-disclaimer {
+            background: #fff8e9;
+            border: 1px solid #f4dfad;
+            border-radius: 9px;
+            padding: 15px;
+            color: #805b20;
+            font-size: 11px;
+            line-height: 1.6;
+            margin-top: 25px;
+        }
+
+        @media(max-width: 850px) {
+            .profile-sidebar {
+                width: 190px;
+            }
+
+            .profile-main {
+                padding: 25px 20px;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .profile-layout {
+                flex-direction: column;
+            }
+
+            .profile-sidebar {
+                width: 100%;
+                padding: 18px;
+            }
+
+            .profile-brand {
+                margin-bottom: 20px;
+            }
+
+            .profile-nav {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+
+            .sidebar-bottom {
+                display: none;
+            }
+
+            .profile-main {
+                padding: 22px 15px;
+            }
+
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="profile-layout">
+
+        <aside class="profile-sidebar">
+
+            <a href="home.html" class="profile-brand">
+                ✳ Derma<span>Guard</span>
+            </a>
+
+            <p class="sidebar-label">MAIN MENU</p>
+
+            <nav class="profile-nav">
+                <a href="dashboard.html">▦ Dashboard</a>
+                <a href="upload.html">＋ New Screening</a>
+                <a href="history.html">◷ Screening History</a>
+                <a href="profile.html" class="active">◎ My Profile</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="home.html">← Back to Home</a>
+                <a href="login.html">↪ Logout</a>
+            </div>
+
+        </aside>
+
+        <main class="profile-main">
+
+            <header class="profile-topbar">
+                <h1>My Profile</h1>
+                <span class="account-label">Account Settings</span>
+            </header>
+
+            <section class="profile-heading">
+                <span>PERSONAL ACCOUNT</span>
+                <h2>My Profile</h2>
+                <p>
+                    View your personal information and account details.
+                </p>
+            </section>
+
+            <!-- Personal Information -->
+
+            <section class="profile-card">
+
+                <h3>Personal Information</h3>
+
+                <p class="card-description">
+                    Your registered account information will appear here.
+                </p>
+
+                <div class="profile-avatar-section">
+
+                    <div class="profile-avatar">U</div>
+
+                    <div class="avatar-details">
+                        <h4>DermaGuard User</h4>
+                        <p>Personal Account</p>
+                    </div>
+
+                </div>
+
+                <div class="profile-grid">
+
+                    <div class="profile-field">
+                        <label>Full Name</label>
+                        <input type="text" value="Not available" disabled>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Email Address</label>
+                        <input type="email" value="Not available" disabled>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Account Type</label>
+                        <input type="text" value="Personal User" disabled>
+                    </div>
+
+                    <div class="profile-field">
+                        <label>Account Status</label>
+                        <input type="text" value="Authentication pending" disabled>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- Security -->
+
+            <section class="profile-card">
+
+                <h3>Account Security</h3>
+
+                <p class="card-description">
+                    Information about your account security.
+                </p>
+
+                <div class="security-row">
+                    <div>
+                        <h4>Password</h4>
+                        <p>Password management will be available after backend integration.</p>
+                    </div>
+
+                    <span class="security-status">Pending</span>
+                </div>
+
+                <div class="security-row">
+                    <div>
+                        <h4>Authentication</h4>
+                        <p>Secure login functionality is not connected yet.</p>
+                    </div>
+
+                    <span class="security-status">Not Connected</span>
+                </div>
+
+            </section>
+
+            <div class="profile-disclaimer">
+                <strong>Privacy Note:</strong>
+                Your account information will be loaded from your authenticated
+                account after backend integration. No personal information is
+                being stored or displayed by this UI-only page.
+            </div>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>
