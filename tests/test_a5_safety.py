@@ -18,6 +18,7 @@ def valid_inputs():
         },
         "lesion": {
             "suspicion_score": 0.2,
+            "feature_evidence": {"available": True},
             "reliability_flags": [],
             "conflict_flags": [],
         },
@@ -87,3 +88,56 @@ def test_high_lesion_score_vetoes_triage(valid_inputs):
 
     assert result["veto_auto_triage"] is True
     assert "LESION_REVIEW_THRESHOLD" in result["triggers"]
+
+
+@pytest.mark.parametrize(
+    "agent,field,value,expected",
+    [
+        (
+            "diagnosis", "confidence", 0.99,
+            "CONFIDENCE_PROBABILITY_MISMATCH"
+        ),
+        (
+            "diagnosis", "confidence", True,
+            "INVALID_DIAGNOSIS_CONFIDENCE"
+        ),
+        (
+            "lesion", "suspicion_score", False,
+            "INVALID_LESION_SCORE"
+        ),
+        (
+            "lesion", "reliability_flags", None,
+            "INVALID_RELIABILITY_FLAGS"
+        ),
+        (
+            "lesion", "conflict_flags", {},
+            "INVALID_LESION_CONFLICT_FLAGS"
+        ),
+        (
+            "context", "invalid_field_flags", ["age"],
+            "CONTEXT_FIELDS_INVALID"
+        ),
+        (
+            "context", "conflict_flags", {},
+            "INVALID_CONTEXT_CONFLICT_FLAGS"
+        ),
+        (
+            "lesion", "feature_evidence", {"available": False},
+            "LESION_EVIDENCE_UNAVAILABLE"
+        ),
+        (
+            "lesion", "feature_evidence", None,
+            "LESION_EVIDENCE_UNAVAILABLE"
+        ),
+    ],
+)
+def test_additional_safety_conditions(
+    valid_inputs, agent, field, value, expected
+):
+    valid_inputs[agent][field] = value
+
+    result = review_safety(**valid_inputs)
+
+    assert result["veto_auto_triage"] is True
+    assert result["safety_flag"] == "SAFETY_FLAG"
+    assert expected in result["triggers"]

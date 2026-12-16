@@ -1,8 +1,17 @@
-from collections.abc import Mapping
+﻿from collections.abc import Mapping
 from math import isfinite
 from typing import Any
 
 from backend.config import CLASS_CODES, Settings, settings
+
+
+def _valid_probability(value):
+    return (
+        isinstance(value, (int, float))
+        and not isinstance(value, bool)
+        and isfinite(float(value))
+        and 0.0 <= float(value) <= 1.0
+    )
 
 
 def coordinate(
@@ -13,64 +22,114 @@ def coordinate(
     safety: Mapping[str, Any],
     config: Settings = settings,
 ) -> dict[str, Any]:
-    """Apply the documented decision policy and return a traceable rationale."""
+
+    """Apply conservative and traceable triage rules."""
+
     prediction = diagnosis.get("predicted_class")
+
     if prediction not in CLASS_CODES:
-        raise ValueError("A2 must return a valid predicted_class before coordination.")
-
-    confidence = diagnosis.get("confidence")
-    confidence_is_valid = (
-        isinstance(confidence, (int, float))
-        and isfinite(float(confidence))
-        and 0.0 <= float(confidence) <= 1.0
-    )
-
-    quality_status = str(quality.get("quality_status", "")).upper()
-    veto = bool(safety.get("veto_auto_triage", True))
-    rationale = [
-        f"A1 image quality: {quality_status or 'UNKNOWN'}.",
-        f"A2 prediction: {prediction}; confidence: "
-        f"{float(confidence):.3f}." if confidence_is_valid
-        else f"A2 prediction: {prediction}; confidence unavailable.",
-        f"A5 safety veto: {veto}.",
-    ]
-
-    missing_context = context.get("missing_field_flags", [])
-    if missing_context:
-        rationale.append(
-            "A4 context fields missing: " + ", ".join(map(str, missing_context)) + "."
+        raise ValueError(
+            "A2 must return a valid predicted_class."
         )
 
+    confidence = diagnosis.get("confidence")
+    confidence_is_valid = _valid_probability(confidence)
+
+    quality_status = str(
+        quality.get("quality_status", "")
+    ).upper()
+
+    safety_clear = (
+        isinstance(safety, Mapping)
+        and safety.get("safety_flag") == "CLEAR"
+        and safety.get("veto_auto_triage") is False
+    )
+
     lesion_score = lesion.get("suspicion_score")
-    if isinstance(lesion_score, (int, float)):
-        rationale.append(f"A3 suspicion score: {float(lesion_score):.3f}.")
+    lesion_score_valid = _valid_probability(lesion_score)
+
+    evidence = lesion.get("feature_evidence")
+
+    evidence_available = (
+        isinstance(evidence, Mapping)
+        and evidence.get("available") is True
+    )
+
+    rationale = [
+        f"A1 image quality: {quality_status or 'UNKNOWN'}.",
+        f"A2 prediction: {prediction}.",
+        f"A5 safety cleared: {safety_clear}.",
+    ]
+
+    if confidence_is_valid:
+        rationale.append(
+            f"A2 confidence: {float(confidence):.3f}."
+        )
+    else:
+        rationale.append("A2 confidence is invalid.")
+
+    missing_context = context.get("missing_field_flags", [])
+
+    if isinstance(missing_context, list) and missing_context:
+        rationale.append(
+            "A4 context fields missing: "
+            + ", ".join(map(str, missing_context))
+        )
+
+    if lesion_score_valid:
+        rationale.append(
+            f"A3 suspicion score: {float(lesion_score):.3f}."
+        )
 
     if quality_status == "FAIL":
         decision = "RE_IMAGE"
-        rationale.append("Policy: request a new image because A1 quality failed.")
+        reason = "A1 image quality failed."
+
     elif quality_status != "PASS":
         decision = "REFER"
-        rationale.append("Policy: refer because image quality is unknown.")
-    elif veto:
+        reason = "Image quality is unknown."
+
+    elif not safety_clear:
         decision = "REFER"
-        rationale.append("Policy: refer because A5 vetoed automatic triage.")
-    elif config.auto_triage_min_confidence is None:
+        reason = "A5 safety clearance is missing or vetoed."
+
+    elif not evidence_available:
         decision = "REFER"
-        rationale.append("Policy: refer because the confidence threshold is unset.")
-    elif config.lesion_refer_threshold is None:
+        reason = "A3 lesion evidence is unavailable."
+
+    elif not lesion_score_valid:
         decision = "REFER"
-        rationale.append("Policy: refer because the lesion review threshold is unset.")
+        reason = "A3 lesion score is invalid."
+
     elif not confidence_is_valid:
         decision = "REFER"
-        rationale.append("Policy: refer because A2 confidence is unavailable.")
+        reason = "A2 confidence is invalid."
+
+    elif not _valid_probability(
+        config.auto_triage_min_confidence
+    ):
+        decision = "REFER"
+        reason = "Confidence threshold is unset or invalid."
+
+    elif not _valid_probability(
+        config.lesion_refer_threshold
+    ):
+        decision = "REFER"
+        reason = "Lesion threshold is unset or invalid."
+
+    elif float(lesion_score) >= config.lesion_refer_threshold:
+        decision = "REFER"
+        reason = "Lesion review threshold reached."
+
     elif float(confidence) < config.auto_triage_min_confidence:
         decision = "REFER"
-        rationale.append("Policy: confidence is below the validation threshold.")
+        reason = "Confidence is below the configured threshold."
+
     else:
         decision = "AUTO_TRIAGE"
-        rationale.append(
-            "Policy: quality passed, A5 did not veto, and configured thresholds passed."
-        )
+        reason = "Configured prototype safety checks passed."
+
+    rationale.append(f"Policy: {reason}")
 
     return {
         "agent_id": "A6",

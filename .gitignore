@@ -5,5 +5,10 @@ __pycache__/
 .env
 hidden_predictions.csv
 
+# Local test/run scratch directories
+.run-tmp-*/
+.verify-*/
+.check-out-*/
+
 # A2 model weights and artifacts
 models/

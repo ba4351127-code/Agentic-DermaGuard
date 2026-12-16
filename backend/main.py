@@ -3,27 +3,41 @@ from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from starlette.concurrency import run_in_threadpool
 
 from backend.config import settings
 from backend.pipeline import (
     AgentContractError,
+    AgentProcessingError,
     AgentsNotReady,
     pipeline,
 )
 
 app = FastAPI(
     title="Agentic DermaGuard API",
-    version="0.2.0",
+    version="0.3.0",
     description="Multi-agent skin-lesion screening prototype.",
+)
+
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5500",
+        "http://127.0.0.1:5500",
+    ],
+    allow_credentials=False,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
 
 class PredictionResponse(BaseModel):
     image_id: str
-    prediction: str
-    decision: Literal["AUTO_TRIAGE", "REFER", "RE_IMAGE"]
+    prediction: str | None
+    decision: Literal["AUTO_TRIAGE", "REFER", "RE_IMAGE", "INVALID_INPUT"]
     confidence: float | None
     class_probabilities: dict[str, float]
     agents: dict[str, dict[str, Any]]
@@ -75,8 +89,26 @@ async def predict(
             metadata,
         )
     except AgentsNotReady as exc:
-        raise HTTPException(503, str(exc)) from exc
-    except AgentContractError as exc:
-        raise HTTPException(502, str(exc)) from exc
-    except ValueError as exc:
-        raise HTTPException(502, str(exc)) from exc
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "code": "PROCESSING_ERROR",
+                "message": "Required agent or model is unavailable.",
+            },
+        ) from exc
+    except (AgentContractError, ValueError) as exc:
+        raise HTTPException(
+            status_code=502,
+            detail={
+                "code": "PROCESSING_ERROR",
+                "message": "Agent output validation failed.",
+            },
+        ) from exc
+    except AgentProcessingError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail={
+                "code": "PROCESSING_ERROR",
+                "message": "Image analysis failed internally.",
+            },
+        ) from exc

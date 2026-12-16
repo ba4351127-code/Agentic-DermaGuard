@@ -8,6 +8,7 @@ from backend.config import CLASS_CODES, Settings, settings
 def _is_probability(value: Any) -> bool:
     return (
         isinstance(value, (int, float))
+        and not isinstance(value, bool)
         and isfinite(float(value))
         and 0.0 <= float(value) <= 1.0
     )
@@ -80,10 +81,30 @@ def review_safety(
                         "A2 predicted class does not match its highest class probability.",
                     )
 
+                if _is_probability(confidence):
+                    expected = float(probabilities[predicted_class])
+
+                    if abs(float(confidence) - expected) > 1e-6:
+                        flag(
+                            "CONFIDENCE_PROBABILITY_MISMATCH",
+                            "A2 confidence does not match its predicted class probability.",
+                        )
+
     if isinstance(lesion, Mapping):
+        evidence = lesion.get("feature_evidence")
+
+        if (
+            not isinstance(evidence, Mapping)
+            or evidence.get("available") is not True
+        ):
+            flag(
+                "LESION_EVIDENCE_UNAVAILABLE",
+                "A3 did not provide available lesion evidence.",
+            )
+
         score = lesion.get("suspicion_score")
         if not _is_probability(score):
-            flag("INVALID_LESION_SCORE", "A3 suspicion score is missing or outside 0–1.")
+            flag("INVALID_LESION_SCORE", "A3 suspicion score is missing or outside 0-1.")
         elif config.lesion_refer_threshold is None:
             flag(
                 "LESION_THRESHOLD_UNSET",
@@ -95,7 +116,7 @@ def review_safety(
                 "A3 suspicion score reached the configured review threshold.",
             )
 
-        reliability_flags = lesion.get("reliability_flags", [])
+        reliability_flags = lesion.get("reliability_flags")
         if not isinstance(reliability_flags, list):
             flag("INVALID_RELIABILITY_FLAGS", "A3 reliability flags must be a list.")
         elif reliability_flags:
@@ -104,8 +125,10 @@ def review_safety(
                 "A3 reported reliability concerns: " + ", ".join(map(str, reliability_flags)),
             )
 
-        conflict_flags = lesion.get("conflict_flags", [])
-        if conflict_flags:
+        conflict_flags = lesion.get("conflict_flags")
+        if not isinstance(conflict_flags, list):
+            flag("INVALID_LESION_CONFLICT_FLAGS", "A3 conflict flags must be a list.")
+        elif conflict_flags:
             flag(
                 "LESION_CONFLICT",
                 "A3 reported conflicting evidence: " + ", ".join(map(str, conflict_flags)),
@@ -127,8 +150,16 @@ def review_safety(
                 blocks_auto_triage=False,
             )
 
-        context_conflicts = context.get("conflict_flags", [])
-        if context_conflicts:
+        invalid_fields = context.get("invalid_field_flags", [])
+        if not isinstance(invalid_fields, list):
+            flag("INVALID_CONTEXT_FIELD_FLAGS", "A4 invalid-field flags must be a list.")
+        elif invalid_fields:
+            flag("CONTEXT_FIELDS_INVALID", "A4 reported invalid patient context.")
+
+        context_conflicts = context.get("conflict_flags")
+        if not isinstance(context_conflicts, list):
+            flag("INVALID_CONTEXT_CONFLICT_FLAGS", "A4 conflict flags must be a list.")
+        elif context_conflicts:
             flag(
                 "CONTEXT_CONFLICT",
                 "A4 reported conflicting context: " + ", ".join(map(str, context_conflicts)),

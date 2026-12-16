@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 # Confirm these codes match the codes supplied by the organizers.
 CLASS_CODES = ("akiec", "bcc", "bkl", "df", "mel", "nv", "vasc")
-DECISIONS = ("AUTO_TRIAGE", "REFER", "RE_IMAGE")
+DECISIONS = ("AUTO_TRIAGE", "REFER", "RE_IMAGE", "INVALID_INPUT")
 
 
 def _optional_probability(name: str) -> float | None:

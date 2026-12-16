@@ -2,5 +2,12 @@ fastapi>=0.115,<1.0
 uvicorn[standard]>=0.30,<1.0
 python-multipart>=0.0.20
 requests>=2.32,<3.0
-numpy>=1.26,<3.0
-opencv-python-headless>=4.8,<5.0
+
+# Machine learning and image processing
+numpy==2.4.6
+opencv-python-headless==4.14.0.94
+torch==2.14.1
+torchvision==0.29.1
+scikit-learn==1.6.1
+pillow==11.3.0
+joblib==1.6.0
