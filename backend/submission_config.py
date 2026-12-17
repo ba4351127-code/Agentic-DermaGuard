@@ -19,7 +19,6 @@ class SubmissionConfig:
     margin_tau: float = MARGIN_TAU
     mandatory_refer: frozenset[str] = MANDATORY_REFER
     a0_mode: Literal["disabled", "log-only"] = "disabled"
-    a5_lesion_refer_threshold: float | None = settings.lesion_refer_threshold
 
     def __post_init__(self):
         if self.confidence_tau not in CONFIDENCE_CHOICES:
@@ -30,14 +29,13 @@ class SubmissionConfig:
             raise ValueError("mandatory_refer is fixed to mel, bcc, and akiec.")
         if self.a0_mode not in A0_MODES:
             raise ValueError(f"a0_mode must be one of {A0_MODES}.")
-        if self.a5_lesion_refer_threshold is not None and not 0.0 <= self.a5_lesion_refer_threshold <= 1.0:
-            raise ValueError("a5_lesion_refer_threshold must be between 0 and 1 when configured.")
 
     def as_dict(self) -> dict:
         return {
             "CONF_TAU": self.confidence_tau,
             "MARGIN_TAU": self.margin_tau,
             "MANDATORY_REFER": sorted(self.mandatory_refer),
-            "DERMAGUARD_LESION_REFER_THRESHOLD": self.a5_lesion_refer_threshold,
+            # This is the exact settings object consumed by the default A5 reviewer.
+            "DERMAGUARD_LESION_REFER_THRESHOLD": settings.lesion_refer_threshold,
             "a0_mode": self.a0_mode,
         }
