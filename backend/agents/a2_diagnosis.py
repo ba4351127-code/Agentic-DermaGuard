@@ -29,14 +29,6 @@ def _get_agent():
 
 
 def run_agent(image_bytes, metadata=None):
-    result = _get_agent().predict(image_bytes)
-
-    return {
-        "agent_id": "A2",
-        "predicted_class": result["pred"],
-        "confidence": result["conf"],
-        "class_probabilities": result["probs"],
-        "margin": result["margin"],
-        "top3": result["top3"],
-        "model_version": result["model_version"],
-    }
+    # Preserve Member 1's image-only native contract. Integrated consumers
+    # normalize this mapping at their own boundary.
+    return _get_agent().predict(image_bytes)

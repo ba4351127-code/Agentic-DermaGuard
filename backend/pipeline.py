@@ -4,6 +4,7 @@ from typing import Any
 
 from backend.agents.a5_safety import review_safety
 from backend.agents.a6_coordinator import coordinate
+from backend.agents.a2_contract import normalize_a2_output
 
 
 class AgentsNotReady(RuntimeError):
@@ -64,9 +65,15 @@ def _run_module_agent(
         ) from exc
 
     try:
-        return _to_dict(
-            runner(image_bytes, metadata), agent_id
-        )
+        output = _to_dict(runner(image_bytes, metadata), agent_id)
+        if agent_id == "A2":
+            try:
+                return normalize_a2_output(output)
+            except (TypeError, ValueError) as exc:
+                raise AgentContractError(
+                    "A2 returned an invalid native output contract.", agent_id="A2"
+                ) from exc
+        return output
     except FileNotFoundError as exc:
         raise AgentsNotReady(
             f"{agent_id} required artifact is unavailable.", agent_id=agent_id
