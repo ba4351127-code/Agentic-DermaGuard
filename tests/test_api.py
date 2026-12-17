@@ -78,6 +78,26 @@ def test_processing_errors(error, status):
     assert response.json()["detail"]["code"] == "PROCESSING_ERROR"
 
 
+def test_unavailable_agent_logs_cause_but_keeps_public_response_safe(caplog):
+    cause = FileNotFoundError("private-model-dir/secret-checkpoint.pth")
+    unavailable = AgentsNotReady("A2 required artifact is unavailable.", agent_id="A2")
+    unavailable.__cause__ = cause
+    with patch("backend.main.pipeline.predict", side_effect=unavailable):
+        with caplog.at_level("ERROR", logger="backend.main"):
+            response = send_image()
+
+    assert response.status_code == 503
+    assert response.json() == {
+        "detail": {
+            "code": "PROCESSING_ERROR",
+            "message": "Required agent or model is unavailable.",
+        }
+    }
+    assert "A2" in caplog.text
+    assert "FileNotFoundError" in caplog.text
+    assert "secret-checkpoint.pth" in caplog.text
+
+
 def test_empty_image():
     response = client.post(
         "/predict",

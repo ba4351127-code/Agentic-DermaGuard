@@ -7,15 +7,21 @@ from backend.agents.a6_coordinator import coordinate
 
 
 class AgentsNotReady(RuntimeError):
-    pass
+    def __init__(self, message, agent_id=None):
+        super().__init__(message)
+        self.agent_id = agent_id
 
 
 class AgentContractError(RuntimeError):
-    pass
+    def __init__(self, message, agent_id=None):
+        super().__init__(message)
+        self.agent_id = agent_id
 
 
 class AgentProcessingError(RuntimeError):
-    pass
+    def __init__(self, message, agent_id=None):
+        super().__init__(message)
+        self.agent_id = agent_id
 
 
 def _to_dict(output: Any, agent_id: str) -> dict[str, Any]:
@@ -26,10 +32,21 @@ def _to_dict(output: Any, agent_id: str) -> dict[str, Any]:
 
     if not isinstance(output, Mapping):
         raise AgentContractError(
-            f"{agent_id} must return a dictionary-like result."
+            f"{agent_id} must return a dictionary-like result.", agent_id=agent_id
         )
 
     return dict(output)
+
+
+def _run_step(agent_id, function, *args, **kwargs):
+    try:
+        return function(*args, **kwargs)
+    except (AgentsNotReady, AgentContractError, AgentProcessingError):
+        raise
+    except Exception as exc:
+        raise AgentProcessingError(
+            f"{agent_id} processing failed.", agent_id=agent_id
+        ) from exc
 
 
 def _run_module_agent(
@@ -43,7 +60,7 @@ def _run_module_agent(
         runner = getattr(module, "run_agent")
     except (ImportError, AttributeError) as exc:
         raise AgentsNotReady(
-            f"{agent_id} is unavailable."
+            f"{agent_id} is unavailable.", agent_id=agent_id
         ) from exc
 
     try:
@@ -52,13 +69,13 @@ def _run_module_agent(
         )
     except FileNotFoundError as exc:
         raise AgentsNotReady(
-            f"{agent_id} required artifact is unavailable."
+            f"{agent_id} required artifact is unavailable.", agent_id=agent_id
         ) from exc
     except (AgentContractError, AgentsNotReady):
         raise
     except Exception as exc:
         raise AgentProcessingError(
-            f"{agent_id} processing failed."
+            f"{agent_id} processing failed.", agent_id=agent_id
         ) from exc
 
 
@@ -93,7 +110,7 @@ class DermaGuardPipeline:
 
         if status == "ERROR":
             raise AgentProcessingError(
-                "A0 image validation failed internally."
+                "A0 image validation failed internally.", agent_id="A0"
             )
 
         if (
@@ -113,7 +130,7 @@ class DermaGuardPipeline:
             or a0.get("reason_code") != "OK"
         ):
             raise AgentContractError(
-                "A0 returned an inconsistent validation result."
+                "A0 returned an inconsistent validation result.", agent_id="A0"
             )
 
         # A1 - Image quality
@@ -129,7 +146,7 @@ class DermaGuardPipeline:
 
         if not isinstance(issues, list):
             raise AgentContractError(
-                "A1 issues must be a list."
+                "A1 issues must be a list.", agent_id="A1"
             )
 
         if any(
@@ -140,7 +157,7 @@ class DermaGuardPipeline:
             )
         ):
             raise AgentProcessingError(
-                "A1 image processing failed internally."
+                "A1 image processing failed internally.", agent_id="A1"
             )
 
         quality_status = a1.get("quality_status")
@@ -150,7 +167,7 @@ class DermaGuardPipeline:
 
             if not isinstance(reasons, list):
                 raise AgentContractError(
-                    "A1 reasons must be a list."
+                "A1 reasons must be a list.", agent_id="A1"
                 )
 
             return _early_response(
@@ -163,7 +180,7 @@ class DermaGuardPipeline:
 
         if quality_status != "PASS":
             raise AgentContractError(
-                "A1 returned an unknown quality status."
+                "A1 returned an unknown quality status.", agent_id="A1"
             )
 
         # A2 - Diagnosis
@@ -194,33 +211,32 @@ class DermaGuardPipeline:
             from backend.agents.a4_context import analyze_context
         except ImportError as exc:
             raise AgentsNotReady(
-                "A4 context agent is unavailable."
+                "A4 context agent is unavailable.", agent_id="A4"
             ) from exc
 
-        a4 = _to_dict(
-            analyze_context(
+        a4 = _run_step(
+            "A4", lambda: _to_dict(analyze_context(
                 age=metadata.get("age"),
                 sex=metadata.get("sex"),
                 lesion_location=metadata.get("lesion_location"),
-            ),
-            "A4",
+            ), "A4")
         )
 
         agents["A4"] = a4
 
         # A5 - Safety review
-        a5 = review_safety(a1, a2, a3, a4)
+        a5 = _run_step("A5", review_safety, a1, a2, a3, a4)
         agents["A5"] = a5
 
         # A6 - Final coordination
-        a6 = coordinate(a1, a2, a3, a4, a5)
+        a6 = _run_step("A6", coordinate, a1, a2, a3, a4, a5)
         agents["A6"] = a6
 
         probabilities = a2.get("class_probabilities")
 
         if not isinstance(probabilities, dict):
             raise AgentContractError(
-                "A2 class_probabilities must be a dictionary."
+                "A2 class_probabilities must be a dictionary.", agent_id="A2"
             )
 
         return {

@@ -20,9 +20,11 @@ def _get_agent():
             model_dir = Path(
                 os.environ.get(
                     "A0_MODEL_DIR",
-                    str(ROOT / "data" / "a0")
+                    str(ROOT / "models" / "a0")
                 )
-            )
+            ).expanduser()
+            if not model_dir.is_absolute():
+                model_dir = ROOT / model_dir
 
             _agent = SkinValidationAgent(str(model_dir))
 

@@ -1,4 +1,5 @@
 import re
+import logging
 from pathlib import Path
 from typing import Any, Literal
 
@@ -20,6 +21,7 @@ app = FastAPI(
     version="0.3.0",
     description="Multi-agent skin-lesion screening prototype.",
 )
+logger = logging.getLogger(__name__)
 
 
 app.add_middleware(
@@ -89,6 +91,7 @@ async def predict(
             metadata,
         )
     except AgentsNotReady as exc:
+        logger.exception("Prediction unavailable in %s", exc.agent_id or "unknown agent")
         raise HTTPException(
             status_code=503,
             detail={
@@ -97,6 +100,7 @@ async def predict(
             },
         ) from exc
     except (AgentContractError, ValueError) as exc:
+        logger.exception("Prediction contract failure in %s", getattr(exc, "agent_id", None) or "unknown agent")
         raise HTTPException(
             status_code=502,
             detail={
@@ -105,6 +109,7 @@ async def predict(
             },
         ) from exc
     except AgentProcessingError as exc:
+        logger.exception("Prediction processing failure in %s", exc.agent_id or "unknown agent")
         raise HTTPException(
             status_code=500,
             detail={

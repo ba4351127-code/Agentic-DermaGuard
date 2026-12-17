@@ -22,6 +22,8 @@ $env:DERMAGUARD_MAX_IMAGE_BYTES = '10000000'
 
 The verified model paths are absolute paths resolved from the repository root. Set `A0_MODEL_DIR` and `A2_MODEL_DIR` to those paths before startup. `DERMAGUARD_MAX_IMAGE_BYTES` defaults to `10000000`. Keep `DERMAGUARD_AUTO_TRIAGE_MIN_CONFIDENCE` and `DERMAGUARD_LESION_REFER_THRESHOLD` unset: automatic triage remains disabled until validation thresholds are approved. Frontend origins `http://localhost:5500` and `http://127.0.0.1:5500` are allowed by CORS.
 
+For a read-only setup check from the repository root, run `python scripts/diagnose_backend.py` (or use the interpreter in your virtual environment). It checks dependency versions, configured artifact presence, imports, and A0/A2 initialization. Runtime failures are logged server-side with the agent name and exception traceback; public error bodies remain generic and do not expose local paths or exception details.
+
 ## Tests
 
 ```powershell
