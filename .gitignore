@@ -1,0 +1,14 @@
+.venv/
+.venv312/
+__pycache__/
+*.py[cod]
+.env
+hidden_predictions.csv
+
+# Local test/run scratch directories
+.run-tmp-*/
+.verify-*/
+.check-out-*/
+
+# A2 model weights and artifacts
+models/
