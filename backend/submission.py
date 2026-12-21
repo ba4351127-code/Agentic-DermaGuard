@@ -24,7 +24,7 @@ from backend.agents.a4_context import analyze_context
 from backend.agents.a5_safety import review_safety
 from backend.agents.a0_validation import run_agent as run_a0
 from backend.agents.a2_diagnosis import _get_agent as get_a2_agent
-from backend.config import CLASS_CODES
+from backend.config import CLASS_CODES, Settings, settings
 from backend.submission_config import SubmissionConfig
 
 logger = logging.getLogger(__name__)
@@ -56,6 +56,9 @@ class SubmissionRow:
     a5_veto: bool = False
     a5_triggers: tuple[str, ...] = ()
     missing_context_fields: tuple[str, ...] = ()
+    a0_status: str | None = None
+    a0_error: bool = False
+    a0_reason_code: str | None = None
 
     def csv_values(self) -> dict[str, str]:
         return {
@@ -149,6 +152,33 @@ def decide_competition(
     return "AUTO_TRIAGE"
 
 
+def apply_offline_competition_safety(safety: Mapping[str, Any]) -> dict[str, Any]:
+    """Bypass only the unset A3 threshold trigger for offline submissions.
+
+    All other A5 triggers retain their existing veto semantics. The live API
+    continues to consume the unmodified result from ``review_safety``.
+    """
+    original_triggers = safety.get("triggers")
+    triggers = [
+        str(trigger)
+        for trigger in original_triggers
+        if trigger != "LESION_THRESHOLD_UNSET"
+    ] if isinstance(original_triggers, list) else []
+    if isinstance(original_triggers, list):
+        veto = any(trigger not in NON_VETO_A5_TRIGGERS for trigger in triggers)
+    else:
+        veto = (
+            safety.get("veto_auto_triage") is not False
+            or safety.get("safety_flag") != "CLEAR"
+        )
+    return {
+        **safety,
+        "triggers": triggers,
+        "veto_auto_triage": veto,
+        "safety_flag": "SAFETY_FLAG" if veto else "CLEAR",
+    }
+
+
 def validate_submission_csv(
     csv_path: str | Path,
     official_ids: Iterable[str],
@@ -198,6 +228,7 @@ def _summary(rows: list[SubmissionRow], config: SubmissionConfig) -> dict[str, A
     )
     all_triggers = Counter(trigger for row in rows for trigger in row.a5_triggers)
     missing_context = Counter(field for row in rows for field in row.missing_context_fields)
+    a0_results = Counter(row.a0_status for row in rows if row.a0_status)
     return {
         "row_count": len(rows),
         "class_distribution": dict(sorted(Counter(row.predicted_label for row in rows).items())),
@@ -205,6 +236,16 @@ def _summary(rows: list[SubmissionRow], config: SubmissionConfig) -> dict[str, A
         "fallback_count": sum(row.fallback_kind is not None for row in rows),
         "fallback_kinds": dict(sorted(Counter(row.fallback_kind for row in rows if row.fallback_kind).items())),
         "a1_failure_count": sum(row.a1_status != "PASS" for row in rows),
+        "a1_system_error_count": sum(row.fallback_kind in {"a1_processing_error", "a1_exception"} for row in rows),
+        "a0_mode": config.a0_mode,
+        "a0_result_distribution": dict(sorted(a0_results.items())),
+        "a0_per_image": [
+            {"image_id": row.image_id, "status": row.a0_status,
+             "reason_code": row.a0_reason_code, "error": row.a0_error}
+            for row in rows if row.a0_status
+        ],
+        "a0_error_count": sum(row.a0_error for row in rows),
+        "a0_skipped_unreadable_count": sum(row.a0_status == "SKIPPED_UNREADABLE" for row in rows),
         "a5_veto_count": len(veto_rows),
         "a5_veto_reasons": dict(sorted(veto_reasons.items())),
         "a5_trigger_counts": dict(sorted(all_triggers.items())),
@@ -245,7 +286,7 @@ def run_submission(
     a2_factory: Callable = get_a2_agent,
     a3_runner: Callable = run_a3,
     context_runner: Callable = analyze_context,
-    safety_runner: Callable = review_safety,
+    safety_runner: Callable | None = None,
 ) -> dict[str, Any]:
     """Run the standalone competition workflow and write a validated CSV.
 
@@ -271,13 +312,25 @@ def run_submission(
         image_bytes, read_error = _read_image(directory, image_id)
         metadata = _metadata(image_id)
 
-        if config.a0_mode == "log-only":
+        a0_status: str | None = None
+        a0_error = False
+        a0_reason_code: str | None = None
+        if config.a0_mode == "log-only" and read_error is None and image_bytes:
             try:
                 a0_result = a0_runner(image_bytes, metadata)
+                a0_status = str(a0_result.get("status", "UNKNOWN")).upper()
+                a0_error = a0_status == "ERROR"
+                a0_reason_code = str(a0_result.get("reason_code", "")) or None
                 if a0_result.get("status") != "VALID":
                     logger.warning("A0 log-only result for image_id=%s: %s", image_id, a0_result.get("reason_code"))
             except Exception:
                 logger.exception("A0 log-only check failed for image_id=%s", image_id)
+                a0_status = "ERROR"
+                a0_error = True
+                a0_reason_code = "UNEXPECTED_EXCEPTION"
+        elif config.a0_mode == "log-only":
+            a0_status = "SKIPPED_UNREADABLE"
+            a0_reason_code = "UNREADABLE_IMAGE"
 
         try:
             a1_result = a1_runner(image_bytes, metadata)
@@ -295,18 +348,18 @@ def run_submission(
         except ValueError as exc:
             if str(exc).strip().lower() == "unreadable image" or read_error is not None:
                 logger.exception("A2 fallback for image_id=%s (unreadable image)", image_id)
-                rows.append(SubmissionRow(image_id, "nv", "RE_IMAGE", "unreadable_image"))
+                rows.append(SubmissionRow(image_id, "nv", "RE_IMAGE", "unreadable_image", a0_status=a0_status, a0_error=a0_error, a0_reason_code=a0_reason_code))
             else:
                 logger.exception("A2 fallback for image_id=%s (inference failure)", image_id)
-                rows.append(SubmissionRow(image_id, "nv", "REFER", "inference_error"))
+                rows.append(SubmissionRow(image_id, "nv", "REFER", "inference_error", a0_status=a0_status, a0_error=a0_error, a0_reason_code=a0_reason_code))
             continue
         except Exception:
             if read_error is not None:
                 logger.error("A2 fallback for image_id=%s (unreadable image): %s", image_id, read_error)
-                rows.append(SubmissionRow(image_id, "nv", "RE_IMAGE", "unreadable_image"))
+                rows.append(SubmissionRow(image_id, "nv", "RE_IMAGE", "unreadable_image", a0_status=a0_status, a0_error=a0_error, a0_reason_code=a0_reason_code))
             else:
                 logger.exception("A2 fallback for image_id=%s (inference failure)", image_id)
-                rows.append(SubmissionRow(image_id, "nv", "REFER", "inference_error"))
+                rows.append(SubmissionRow(image_id, "nv", "REFER", "inference_error", a0_status=a0_status, a0_error=a0_error, a0_reason_code=a0_reason_code))
             continue
 
         try:
@@ -317,10 +370,10 @@ def run_submission(
         except Exception:
             if read_error is not None:
                 logger.error("A2 fallback for image_id=%s (unreadable image): %s", image_id, read_error)
-                rows.append(SubmissionRow(image_id, "nv", "RE_IMAGE", "unreadable_image"))
+                rows.append(SubmissionRow(image_id, "nv", "RE_IMAGE", "unreadable_image", a0_status=a0_status, a0_error=a0_error, a0_reason_code=a0_reason_code))
             else:
                 logger.exception("A2 fallback for image_id=%s (invalid inference output)", image_id)
-                rows.append(SubmissionRow(image_id, "nv", "REFER", "inference_error"))
+                rows.append(SubmissionRow(image_id, "nv", "REFER", "inference_error", a0_status=a0_status, a0_error=a0_error, a0_reason_code=a0_reason_code))
             continue
 
         a3_result: Mapping[str, Any] = {}
@@ -330,7 +383,14 @@ def run_submission(
             a4_result = context_runner(
                 age=metadata["age"], sex=metadata["sex"], lesion_location=metadata["lesion_location"]
             )
-            a5_result = safety_runner(a1_result, a2_result, a3_result, a4_result)
+            if safety_runner is None:
+                safety = review_safety(
+                    a1_result, a2_result, a3_result, a4_result,
+                    config=Settings(settings.auto_triage_min_confidence, None, settings.max_image_bytes),
+                )
+            else:
+                safety = safety_runner(a1_result, a2_result, a3_result, a4_result)
+            a5_result = apply_offline_competition_safety(safety)
         except Exception:
             logger.exception("Safety agent execution failed for image_id=%s; referral required", image_id)
             a5_result = {"safety_flag": "SAFETY_FLAG", "veto_auto_triage": True}
@@ -349,6 +409,9 @@ def run_submission(
                 a5_triggers=tuple(map(str, a5_result.get("triggers", []))),
                 missing_context_fields=tuple(map(str, a4_result.get("missing_field_flags", []))),
                 fallback_kind="a1_processing_error" if a1_system_failure else None,
+                a0_status=a0_status,
+                a0_error=a0_error,
+                a0_reason_code=a0_reason_code,
             )
         )
 

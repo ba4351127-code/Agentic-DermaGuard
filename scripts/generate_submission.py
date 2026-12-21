@@ -23,16 +23,15 @@ def main() -> int:
         required=True,
         type=float,
         choices=CONFIDENCE_CHOICES,
-        help="Explicit team-selected confidence threshold (0.95 is proposed, pending approval)",
+        help="Explicitly selected offline competition confidence threshold",
     )
-    parser.add_argument("--a0-mode", choices=("disabled", "log-only"), default="disabled")
     parser.add_argument("--log-level", choices=("DEBUG", "INFO", "WARNING", "ERROR"), default="INFO")
     args = parser.parse_args()
 
     logging.basicConfig(level=getattr(logging, args.log_level), format="%(asctime)s %(levelname)s %(name)s %(message)s")
     if args.output.name != "health_submission.csv":
         parser.error("--output must be named health_submission.csv")
-    config = SubmissionConfig(confidence_tau=args.confidence_tau, a0_mode=args.a0_mode)
+    config = SubmissionConfig(confidence_tau=args.confidence_tau, a0_mode="log-only")
     summary = run_submission(args.records, args.images, args.output, config, summary_json=args.summary)
     print(f"Wrote {args.output} with {summary['row_count']} rows")
     print(f"Summary: {args.summary}")

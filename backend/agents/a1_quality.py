@@ -207,7 +207,8 @@ def run_agent(image_bytes: bytes, metadata: dict) -> dict:
         }
 
     except Exception:
-        logger.exception("A1 image processing failed")
+        image_id = metadata.get("image_id") if isinstance(metadata, dict) else None
+        logger.exception("A1 image processing failed for image_id=%s", image_id)
         return failure_response(
             "processing_error",
             "Image processing failed due to an internal error."

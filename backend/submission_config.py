@@ -3,11 +3,10 @@
 from dataclasses import dataclass
 from typing import Literal
 
-from backend.config import settings
 
-CONF_TAU_CHOICES = (0.90, 0.95)
+CONF_TAU_CHOICES = (0.95,)
 CONFIDENCE_CHOICES = CONF_TAU_CHOICES
-PROPOSED_CONF_TAU = 0.95  # Team approval is still required.
+PROPOSED_CONF_TAU = 0.95  # Member 1 approved; formal team approval is pending.
 MARGIN_TAU = 0.15
 MANDATORY_REFER = frozenset({"mel", "bcc", "akiec"})
 A0_MODES = ("disabled", "log-only")
@@ -18,7 +17,7 @@ class SubmissionConfig:
     confidence_tau: float
     margin_tau: float = MARGIN_TAU
     mandatory_refer: frozenset[str] = MANDATORY_REFER
-    a0_mode: Literal["disabled", "log-only"] = "disabled"
+    a0_mode: Literal["disabled", "log-only"] = "log-only"
 
     def __post_init__(self):
         if self.confidence_tau not in CONFIDENCE_CHOICES:
@@ -36,6 +35,10 @@ class SubmissionConfig:
             "MARGIN_TAU": self.margin_tau,
             "MANDATORY_REFER": sorted(self.mandatory_refer),
             # This is the exact settings object consumed by the default A5 reviewer.
-            "DERMAGUARD_LESION_REFER_THRESHOLD": settings.lesion_refer_threshold,
+            "DERMAGUARD_LESION_REFER_THRESHOLD": None,
             "a0_mode": self.a0_mode,
+            "a3_reliability_veto": True,
+            "a3_conflict_veto": True,
+            "offline_bypassed_a5_trigger": "LESION_THRESHOLD_UNSET",
+            "live_auto_triage_enabled": False,
         }

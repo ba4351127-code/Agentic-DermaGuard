@@ -12,6 +12,7 @@ from backend.submission import (
     ModelInitializationError,
     SubmissionBlockedError,
     decide_competition,
+    apply_offline_competition_safety,
     read_official_ids,
     run_submission,
     validate_submission_csv,
@@ -182,12 +183,13 @@ def test_a1_internal_exception_is_logged_without_exposing_exception_text(monkeyp
     secret = "private backend detail"
     monkeypatch.setattr(a1_quality.cv2, "imdecode", lambda *_: (_ for _ in ()).throw(RuntimeError(secret)))
     with caplog.at_level(logging.ERROR, logger="backend.agents.a1_quality"):
-        result = a1_quality.run_agent(b"image", {})
+        result = a1_quality.run_agent(b"image", {"image_id": "test-a1"})
     assert result["quality_status"] == "FAIL"
     assert result["issues"] == ["processing_error"]
     assert secret not in " ".join(result["reasons"])
     assert secret in caplog.text
     assert "Traceback" in caplog.text
+    assert "image_id=test-a1" in caplog.text
 
 
 def test_a3_and_a4_safety_flags_are_reviewed_by_a5():
@@ -210,6 +212,102 @@ def test_a5_safety_veto_blocks_auto_triage():
     a2 = {"predicted_class": "nv", "confidence": 0.99, "margin": 0.9}
     a5_veto = {"safety_flag": "SAFETY_FLAG", "veto_auto_triage": True}
     assert decide_competition(A1_PASS, a2, a5_veto, SubmissionConfig(0.95)) == "REFER"
+
+
+def test_offline_policy_bypasses_only_unset_lesion_threshold():
+    baseline = {
+        "safety_flag": "SAFETY_FLAG",
+        "veto_auto_triage": True,
+        "triggers": ["LESION_THRESHOLD_UNSET"],
+    }
+    offline = apply_offline_competition_safety(baseline)
+    assert offline["veto_auto_triage"] is False
+    assert offline["triggers"] == []
+    assert baseline["veto_auto_triage"] is True
+
+    for trigger in ("LESION_EVIDENCE_UNRELIABLE", "LESION_CONFLICT", "CONTEXT_FIELDS_INVALID"):
+        result = apply_offline_competition_safety({
+            "safety_flag": "SAFETY_FLAG", "veto_auto_triage": True,
+            "triggers": ["LESION_THRESHOLD_UNSET", trigger],
+        })
+        assert result["veto_auto_triage"] is True
+        assert result["safety_flag"] == "SAFETY_FLAG"
+        assert trigger in result["triggers"]
+
+
+def test_offline_policy_preserves_non_veto_context_missing():
+    result = apply_offline_competition_safety({
+        "safety_flag": "SAFETY_FLAG", "veto_auto_triage": True,
+        "triggers": ["LESION_THRESHOLD_UNSET", "CONTEXT_FIELDS_MISSING"],
+    })
+    assert result["veto_auto_triage"] is False
+    assert result["triggers"] == ["CONTEXT_FIELDS_MISSING"]
+
+
+def test_offline_policy_preserves_a5_veto_without_trigger_list():
+    result = apply_offline_competition_safety({
+        "safety_flag": "SAFETY_FLAG", "veto_auto_triage": True,
+    })
+    assert result["veto_auto_triage"] is True
+    assert result["safety_flag"] == "SAFETY_FLAG"
+
+
+def test_log_only_a0_errors_are_counted_without_blocking(tmp_path, caplog):
+    records, images, output = _inputs(tmp_path, ids=("a0-raises", "a0-error"))
+
+    def a0_runner(image, metadata):
+        if metadata["image_id"] == "a0-raises":
+            raise RuntimeError("A0 internal detail")
+        return {"status": "ERROR", "reason_code": "PROCESSING_ERROR"}
+
+    with caplog.at_level(logging.ERROR, logger="backend.submission"):
+        result = run_submission(
+            records, images, output, SubmissionConfig(0.95), official=False,
+            a0_runner=a0_runner, a2_factory=lambda: FakeModel(),
+        )
+    assert result["a0_mode"] == "log-only"
+    assert result["a0_result_distribution"] == {"ERROR": 2}
+    assert result["a0_error_count"] == 2
+    assert result["fallback_count"] == 0
+    assert "image_id=a0-raises" in caplog.text
+    assert "A0 internal detail" in caplog.text
+    assert output.exists()
+
+
+def test_submission_config_records_exact_offline_policy():
+    config = SubmissionConfig(0.95)
+    assert config.a0_mode == "log-only"
+    assert config.as_dict() == {
+        "CONF_TAU": 0.95,
+        "MARGIN_TAU": 0.15,
+        "MANDATORY_REFER": ["akiec", "bcc", "mel"],
+        "DERMAGUARD_LESION_REFER_THRESHOLD": None,
+        "a0_mode": "log-only",
+        "a3_reliability_veto": True,
+        "a3_conflict_veto": True,
+        "offline_bypassed_a5_trigger": "LESION_THRESHOLD_UNSET",
+        "live_auto_triage_enabled": False,
+    }
+
+
+def test_offline_run_keeps_a3_threshold_unset_even_if_live_env_setting_exists(tmp_path, monkeypatch):
+    import backend.submission as submission_module
+
+    records, images, output = _inputs(tmp_path)
+    full_probs = {label: (0.95 if label == "nv" else 0.05 / 6) for label in (
+        "akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"
+    )}
+    native = {**NATIVE, "probs": full_probs}
+    monkeypatch.setattr(submission_module, "settings", Settings(0.8, 0.2, 10_000))
+    result = run_submission(
+        records, images, output, SubmissionConfig(0.95), official=False,
+        a0_runner=lambda *_: {"status": "VALID"}, a1_runner=lambda *_: A1_PASS,
+        a2_factory=lambda: FakeModel(native), a3_runner=lambda *_: A3_OK,
+        context_runner=lambda **_: A4_OK,
+    )
+    rows = validate_submission_csv(output, ["img1"], official=False)
+    assert rows[0]["decision"] == "AUTO_TRIAGE"
+    assert result["thresholds"]["DERMAGUARD_LESION_REFER_THRESHOLD"] is None
 
 
 @pytest.mark.parametrize(
@@ -263,9 +361,15 @@ def test_invalid_a2_numeric_output_is_a_blocking_inference_fallback(tmp_path):
 def test_a0_modes_do_not_control_submission_decision(tmp_path, mode, expected_calls):
     calls = []
     a0_runner = lambda *_: calls.append("called") or {"status": "INVALID", "reason_code": "NOT_DERMOSCOPIC"}
-    output, _, _, _ = _run(tmp_path, config=SubmissionConfig(0.95, a0_mode=mode), a0=a0_runner)
+    output, _, result, _ = _run(tmp_path, config=SubmissionConfig(0.95, a0_mode=mode), a0=a0_runner)
     assert len(calls) == expected_calls
     assert validate_submission_csv(output, ["img1"], official=False)[0]["decision"] == "AUTO_TRIAGE"
+    if mode == "log-only":
+        assert result["a0_result_distribution"] == {"INVALID": 1}
+        assert result["a0_per_image"] == [{
+            "image_id": "img1", "status": "INVALID",
+            "reason_code": "NOT_DERMOSCOPIC", "error": False,
+        }]
 
 
 def test_csv_requires_exact_contract(tmp_path):
@@ -325,7 +429,9 @@ def test_official_csv_requires_and_accepts_exactly_200_rows(tmp_path):
 def test_confidence_threshold_must_be_explicit_and_supported():
     with pytest.raises(ValueError, match="explicitly selected"):
         SubmissionConfig(None)
-    assert SubmissionConfig(0.90).confidence_tau == 0.90
+    assert SubmissionConfig(0.95).confidence_tau == 0.95
+    with pytest.raises(ValueError, match="0.95"):
+        SubmissionConfig(0.90)
 
 
 def test_records_id_whitespace_is_preserved_exactly(tmp_path):
