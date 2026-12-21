@@ -108,13 +108,17 @@ document.addEventListener("DOMContentLoaded", () => {
         if (fileName) fileName.textContent = "";
         if (container) container.style.display = "none";
     }
+
     // --------------------------------
-    // 4. Upload form and save data
+    // 4. Upload image to FastAPI backend
     // --------------------------------
+
     const uploadForm = document.getElementById("uploadForm");
 
+    const API_BASE_URL = "http://127.0.0.1:8001";
+
     if (uploadForm) {
-        uploadForm.addEventListener("submit", function (event) {
+        uploadForm.addEventListener("submit", async function (event) {
             event.preventDefault();
 
             const fileInput = document.getElementById("skinImage");
@@ -122,6 +126,9 @@ document.addEventListener("DOMContentLoaded", () => {
             const sexInput = document.getElementById("sex");
             const locationInput = document.getElementById("location");
             const message = document.getElementById("uploadMessage");
+            const submitButton = uploadForm.querySelector(
+                'button[type="submit"]'
+            );
 
             const file = fileInput.files[0];
 
@@ -132,83 +139,381 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            // Validate age if provided
             const age = ageInput.value.trim();
 
-            if (age !== "" &&
+            if (
+                age !== "" &&
                 (!Number.isInteger(Number(age)) ||
                     Number(age) < 1 ||
-                    Number(age) > 120)) {
-
+                    Number(age) > 120)
+            ) {
                 message.textContent =
                     "Please enter a valid age between 1 and 120.";
                 ageInput.focus();
                 return;
             }
 
-            // Convert image into a temporary preview format
-            const reader = new FileReader();
+            const formData = new FormData();
 
-            reader.onload = function () {
+            formData.append("image", file);
 
-                const uploadData = {
-                    image: reader.result,
-                    fileName: file.name,
-                    age: age,
-                    sex: sexInput.value,
-                    lesionLocation: locationInput.value.trim()
-                };
+            if (age !== "") {
+                formData.append("age", age);
+            }
+
+            if (sexInput.value !== "") {
+                formData.append("sex", sexInput.value);
+            }
+
+            const lesionLocation = locationInput.value.trim();
+
+            if (lesionLocation !== "") {
+                formData.append("lesion_location", lesionLocation);
+            }
+
+            try {
+                submitButton.disabled = true;
+                message.textContent = "Connecting to DermaGuard AI...";
+
+                const response = await fetch(
+                    `${API_BASE_URL}/predict`,
+                    {
+                        method: "POST",
+                        body: formData
+                    }
+                );
+
+                let result;
 
                 try {
-                    sessionStorage.setItem(
-                        "dermaguardUpload",
-                        JSON.stringify(uploadData)
+                    result = await response.json();
+                } catch {
+                    throw new Error(
+                        `Server returned an invalid response (${response.status}).`
                     );
-
-                    window.location.href = "analysis.html";
-
-                } catch (error) {
-                    message.textContent =
-                        "Image is too large to preview. Please select a smaller image.";
                 }
-            };
 
-            reader.onerror = function () {
-                message.textContent = "Unable to read the selected image.";
-            };
+                // Handle HTTP errors separately from screening decisions
+                if (!response.ok) {
+                    const detail = typeof result.detail === "string"
+                        ? result.detail
+                        : `Request failed with HTTP ${response.status}.`;
 
-            reader.readAsDataURL(file);
+                    throw new Error(detail);
+                }
+
+                // Save uploaded image for analysis page
+                const reader = new FileReader();
+
+                reader.onload = function () {
+                    try {
+                        const uploadData = {
+                            image: reader.result,
+                            fileName: file.name,
+                            age: age,
+                            sex: sexInput.value,
+                            lesionLocation: lesionLocation
+                        };
+
+                        sessionStorage.setItem(
+                            "dermaguardUpload",
+                            JSON.stringify(uploadData)
+                        );
+
+                        sessionStorage.setItem(
+                            "dermaguardResult",
+                            JSON.stringify(result)
+                        );
+
+                        window.location.href = "analysis.html";
+
+                    } catch (error) {
+                        console.error(error);
+                        message.textContent =
+                            "Unable to save results. Please try a smaller image.";
+                        submitButton.disabled = false;
+                    }
+                };
+
+                reader.onerror = function () {
+                    message.textContent =
+                        "Unable to read the uploaded image.";
+                    submitButton.disabled = false;
+                };
+
+                reader.readAsDataURL(file);
+
+            } catch (error) {
+                console.error("DermaGuard API Error:", error);
+
+                message.textContent =
+                    "Screening service error: " + error.message;
+
+                submitButton.disabled = false;
+            }
         });
     }
     // --------------------------------
-    // 5. Display uploaded data on analysis page
+    // 5. Display uploaded data and backend results
     // --------------------------------
+
     const uploadedImage = document.getElementById("uploadedImage");
 
     if (uploadedImage) {
+        try {
+            const savedData = sessionStorage.getItem("dermaguardUpload");
+            const savedResult = sessionStorage.getItem("dermaguardResult");
 
-        const savedData = sessionStorage.getItem("dermaguardUpload");
+            if (savedData) {
+                const data = JSON.parse(savedData);
 
-        if (savedData) {
+                uploadedImage.src = data.image;
+                uploadedImage.style.display = "block";
 
-            const data = JSON.parse(savedData);
+                document.getElementById("imageFileName").textContent =
+                    data.fileName || "";
 
-            // Display uploaded image
-            uploadedImage.src = data.image;
-            uploadedImage.style.display = "block";
+                document.getElementById("analysisAge").textContent =
+                    "Age: " + (data.age || "Not provided");
 
-            document.getElementById("imageFileName").textContent =
-                data.fileName;
+                document.getElementById("analysisSex").textContent =
+                    "Sex: " + (data.sex || "Not provided");
 
-            // Display patient context
-            document.getElementById("analysisAge").textContent =
-                "Age: " + (data.age || "Not provided");
+                document.getElementById("analysisLocation").textContent =
+                    "Lesion Location: " +
+                    (data.lesionLocation || "Not provided");
+            }
 
-            document.getElementById("analysisSex").textContent =
-                "Sex: " + (data.sex || "Not provided");
+            if (!savedResult) {
+                throw new Error("No backend result was found.");
+            }
 
-            document.getElementById("analysisLocation").textContent =
-                "Lesion Location: " + (data.lesionLocation || "Not provided");
+            const result = JSON.parse(savedResult);
+
+            const heading = document.getElementById("resultTitle");
+            const description = document.getElementById("resultDescription");
+            const decision = document.getElementById("decisionValue");
+            const prediction = document.getElementById("predictionValue");
+            const confidence = document.getElementById("confidenceValue");
+
+            // Display decision
+            decision.textContent = result.decision || "Decision unavailable";
+
+            if (result.decision === "REFER") {
+                heading.textContent = "Screening Review Recommended";
+                description.textContent =
+                    "The multi-agent pipeline completed. The screening result recommends professional review.";
+
+            } else if (result.decision === "RE_IMAGE") {
+                heading.textContent = "New Image Required";
+                description.textContent =
+                    "The image quality requirements were not met. Please upload a clearer image.";
+
+            } else if (result.decision === "INVALID_INPUT") {
+                heading.textContent = "Invalid Input";
+                description.textContent =
+                    "Input validation failed. Please check the uploaded image.";
+
+            } else {
+                heading.textContent = "Screening Result Received";
+                description.textContent =
+                    "The backend returned a screening response.";
+            }
+            if (result.prediction) {
+                prediction.textContent =
+                    "Model output class (not a diagnosis): " + result.prediction;
+            } else {
+                prediction.textContent = "Model output class: Unavailable";
+            }
+
+            if (typeof result.confidence === "number") {
+                confidence.textContent =
+                    "Model confidence: " +
+                    (result.confidence * 100).toFixed(2) + "%";
+            } else {
+                confidence.textContent = "Model confidence: Unavailable";
+            }
+
+            // --------------------------------
+            // DISPLAY REAL AGENT STATUS
+            // --------------------------------
+
+            const agents = result.agents || {};
+
+            // DISPLAY ACTUAL AGENT OUTPUTS
+
+            const agentResultsContainer = document.getElementById("agentResults");
+
+            if (agentResultsContainer) {
+                agentResultsContainer.innerHTML = "";
+
+                const agentNames = {
+                    A0: "Input Validation Agent",
+                    A1: "Image Quality Agent",
+                    A2: "Diagnosis Agent",
+                    A3: "Lesion Analysis Agent",
+                    A4: "Patient Context Agent",
+                    A5: "Safety Review Agent",
+                    A6: "Coordinator Agent"
+                };
+
+                Object.entries(agentNames).forEach(([agentId, agentName]) => {
+                    const output = agents[agentId];
+
+                    const card = document.createElement("div");
+                    card.className = "agent-result-card";
+
+                    const heading = document.createElement("h4");
+                    heading.textContent = `${agentId} - ${agentName}`;
+
+                    const details = document.createElement("pre");
+                    details.textContent = output
+                        ? JSON.stringify(output, null, 2)
+                        : "Not executed for this request.";
+
+                    card.appendChild(heading);
+                    card.appendChild(details);
+
+                    agentResultsContainer.appendChild(card);
+                });
+            }
+
+
+            const agentNames = {
+                A0: "Input Validation",
+                A1: "Image Quality",
+                A2: "AI Model Analysis",
+                A3: "Lesion Analysis",
+                A4: "Patient Context",
+                A5: "Safety Review",
+                A6: "Final Coordination"
+            };
+
+            Object.entries(agentNames).forEach(([agentId, name]) => {
+
+                const node = document.querySelector(
+                    `.workflow-node[data-agent="${agentId}"]`
+                );
+
+                if (!node) return;
+
+                const statusElement = node.querySelector(".workflow-status");
+                const output = agents[agentId];
+
+                let status = "Not Executed";
+
+                if (output) {
+
+                    status = "Output Received";
+
+                    if (agentId === "A0") {
+                        status = output.valid === true
+                            ? "Validated"
+                            : output.valid === false
+                                ? "Invalid Input"
+                                : output.status || "Output Received";
+                    }
+
+                    else if (agentId === "A1") {
+                        status = output.quality_status === "PASS"
+                            ? "Quality Passed"
+                            : output.quality_status || "Output Received";
+                    }
+
+                    else if (agentId === "A2") {
+                        status = "Model Output Received";
+                    }
+
+                    else if (agentId === "A3") {
+                        status = "Analysis Completed";
+                    }
+
+                    else if (agentId === "A4") {
+                        status = output.status || "Context Evaluated";
+                    }
+
+                    else if (agentId === "A5") {
+                        status =
+                            output.safety_flag || output.veto_auto_triage
+                                ? "Safety Review Required"
+                                : "Safety Output Received";
+                    }
+
+                    else if (agentId === "A6") {
+                        status = "Decision Coordinated";
+                    }
+                }
+
+                statusElement.textContent = status;
+            });
+            // --------------------------------
+            // FINAL WORKFLOW DECISION
+            // --------------------------------
+            const finalStatus = document.getElementById(
+                "finalWorkflowStatus"
+            );
+
+            if (finalStatus) {
+                finalStatus.textContent =
+                    result.decision || "Decision Unavailable";
+            }
+            // --------------------------------
+            // EXCEPTION BRANCHES
+            // --------------------------------
+            const invalidBranch = document.getElementById(
+                "invalidInputBranch"
+            );
+            const reimageBranch = document.getElementById(
+                "reimageBranch"
+            );
+            if (invalidBranch) {
+                invalidBranch.style.display =
+                    result.decision === "INVALID_INPUT" ? "block" : "none";
+            }
+            if (reimageBranch) {
+                reimageBranch.style.display =
+                    result.decision === "RE_IMAGE" ? "block" : "none";
+            }
+            // --------------------------------
+            // DISPLAY SCREENING RATIONALE
+            // --------------------------------
+            const rationaleList = document.getElementById("rationaleList");
+            if (rationaleList) {
+
+                rationaleList.innerHTML = "";
+
+                const rationale = Array.isArray(result.rationale)
+                    ? result.rationale
+                    : result.rationale
+                        ? [result.rationale]
+                        : [];
+
+                if (rationale.length > 0) {
+
+                    rationale.forEach(reason => {
+                        const item = document.createElement("li");
+                        item.textContent = String(reason);
+                        rationaleList.appendChild(item);
+                    });
+
+                } else {
+
+                    rationaleList.textContent =
+                        "No additional rationale was provided.";
+                }
+            }
+        } catch (error) {
+            console.error("Analysis display error:", error);
+
+            const heading = document.getElementById("resultTitle");
+            const description = document.getElementById("resultDescription");
+
+            if (heading) heading.textContent = "Result Unavailable";
+
+            if (description) {
+                description.textContent =
+                    "Unable to display the backend result. Please upload the image again.";
+            }
         }
     }
 });
