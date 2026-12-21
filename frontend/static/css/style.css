@@ -1799,6 +1799,31 @@ button {
     color: #D99A27;
 }
 
+.agent-evidence {
+    margin-top: 28px;
+}
+
+.agent-result-card {
+    margin-top: 12px;
+    padding: 16px;
+    border: 1px solid #DCE6F2;
+    border-radius: 12px;
+    background: #FFFFFF;
+}
+
+.agent-result-card h4 {
+    margin: 0 0 8px;
+    color: #0F2A44;
+}
+
+.agent-result-card pre {
+    margin: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    color: #334155;
+    font-size: 12px;
+}
+
 /* Responsive */
 
 @media (max-width: 600px) {
