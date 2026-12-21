@@ -148,6 +148,48 @@ def test_a1_failure_has_highest_normal_decision_priority():
     assert decide_competition({"quality_status": "FAIL"}, a2, {"veto_auto_triage": True}, SubmissionConfig(0.95)) == "RE_IMAGE"
 
 
+@pytest.mark.parametrize("failure_kind", ["returned", "raised"])
+def test_a1_system_failure_blocks_submission_and_is_logged(tmp_path, caplog, failure_kind):
+    secret = "private backend detail"
+    if failure_kind == "returned":
+        a1_runner = lambda *_: {
+            "quality_status": "FAIL",
+            "issues": ["processing_error"],
+            "reasons": ["Image processing failed due to an internal error."],
+        }
+    else:
+        def a1_runner(*_):
+            raise RuntimeError(secret)
+
+    with caplog.at_level(logging.ERROR, logger="backend.submission"):
+        records, images, output = _inputs(tmp_path)
+        with pytest.raises(SubmissionBlockedError) as caught:
+            run_submission(
+                records, images, output, SubmissionConfig(0.95), official=False,
+                a1_runner=a1_runner, a2_factory=lambda: FakeModel(),
+            )
+    assert caught.value.summary["fallback_kinds"] == {"a1_processing_error": 1}
+    if failure_kind == "raised":
+        assert "A1 system failure" in caplog.text
+        assert secret in caplog.text
+    assert secret not in str(caught.value)
+    assert not (tmp_path / "health_submission.csv").exists()
+
+
+def test_a1_internal_exception_is_logged_without_exposing_exception_text(monkeypatch, caplog):
+    import backend.agents.a1_quality as a1_quality
+
+    secret = "private backend detail"
+    monkeypatch.setattr(a1_quality.cv2, "imdecode", lambda *_: (_ for _ in ()).throw(RuntimeError(secret)))
+    with caplog.at_level(logging.ERROR, logger="backend.agents.a1_quality"):
+        result = a1_quality.run_agent(b"image", {})
+    assert result["quality_status"] == "FAIL"
+    assert result["issues"] == ["processing_error"]
+    assert secret not in " ".join(result["reasons"])
+    assert secret in caplog.text
+    assert "Traceback" in caplog.text
+
+
 def test_a3_and_a4_safety_flags_are_reviewed_by_a5():
     from backend.agents.a5_safety import review_safety
 

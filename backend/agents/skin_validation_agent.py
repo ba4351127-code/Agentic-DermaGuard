@@ -34,7 +34,7 @@ class SkinValidationAgent:
             bb = models.resnet50(weights=None)
             bb.fc = nn.Identity()
             bb.load_state_dict(torch.load(bb_path, map_location="cpu"))
-        else:  # Preserve Member 1 fallback for artifact-light setups.
+        else:  # fallback: same stock ImageNet weights (needs internet once)
             bb = models.resnet50(weights=models.ResNet50_Weights.IMAGENET1K_V2)
             bb.fc = nn.Identity()
         self.backbone = bb.to(self.device).eval()

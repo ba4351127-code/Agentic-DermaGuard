@@ -64,3 +64,5 @@ python scripts\generate_submission.py `
 ```
 
 The `--confidence-tau` option is required; there is no implicit official threshold. Use `--a0-mode log-only` to run A0 and log its result without blocking A1/A2. Do not tune these settings on hidden data. Member 1's checked-in validation prediction file currently lives on `feature/ml-backend`; its 1,942-row results reproduce 87.3326% A2 accuracy and 0.774965 macro F1. That validation set and these derived batch-policy counts are not official 200-image competition results.
+
+The 811 `AUTO_TRIAGE` candidate in `experiment_outputs/validation_policy_comparison/policy_comparison_report.md` came from a validation-only experiment that bypassed the `LESION_THRESHOLD_UNSET` veto. No numerical A3 threshold was approved. Current A5 safety policy still blocks `AUTO_TRIAGE` while that threshold is unset; production A5 thresholds and safety checks remain unchanged.

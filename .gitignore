@@ -12,3 +12,9 @@ hidden_predictions.csv
 
 # A2 model weights and artifacts
 models/
+records.csv
+**/records.csv
+health_submission*.csv
+**/health_submission*.csv
+*.pth
+**/*.pth

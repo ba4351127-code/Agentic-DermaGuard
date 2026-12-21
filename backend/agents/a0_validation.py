@@ -1,4 +1,4 @@
-﻿"""A0 validation adapter for the DermaGuard pipeline."""
+"""A0 validation adapter for the DermaGuard pipeline."""
 
 import os
 from pathlib import Path

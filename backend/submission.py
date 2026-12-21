@@ -282,8 +282,12 @@ def run_submission(
         try:
             a1_result = a1_runner(image_bytes, metadata)
         except Exception:
-            logger.exception("A1 failed for image_id=%s; treating image quality as failed", image_id)
+            logger.exception("A1 system failure for image_id=%s", image_id)
             a1_result = {"quality_status": "FAIL", "issues": ["a1_exception"]}
+        a1_system_failure = (
+            "processing_error" in a1_result.get("issues", [])
+            or "a1_exception" in a1_result.get("issues", [])
+        )
 
         try:
             # A2 is called unconditionally, including when A1 reports FAIL.
@@ -344,6 +348,7 @@ def run_submission(
                 ),
                 a5_triggers=tuple(map(str, a5_result.get("triggers", []))),
                 missing_context_fields=tuple(map(str, a4_result.get("missing_field_flags", []))),
+                fallback_kind="a1_processing_error" if a1_system_failure else None,
             )
         )
 
@@ -354,7 +359,7 @@ def run_submission(
 
     if summary["fallback_count"]:
         raise SubmissionBlockedError(
-            f"Submission blocked: {summary['fallback_count']} A2 fallback row(s). nv fallback labels are placeholders, not predictions.",
+            f"Submission blocked: {summary['fallback_count']} system or inference failure row(s). nv fallback labels are placeholders, not predictions.",
             summary,
         )
 
