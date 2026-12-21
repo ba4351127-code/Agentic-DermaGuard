@@ -16,7 +16,7 @@ from backend.agents.a3_lesion import run_agent as run_a3
 from backend.agents.a4_context import analyze_context
 from backend.agents.a5_safety import review_safety
 from backend.config import Settings
-from backend.submission import apply_offline_competition_safety, decide_competition
+from backend.submission import _metadata, apply_offline_competition_safety, decide_competition
 from backend.submission_config import SubmissionConfig
 
 
@@ -38,17 +38,20 @@ def main() -> None:
     a5_config = Settings(0.95, None, 10_000_000)
     audited = []
     processing_errors = 0
-    fallbacks = sum(str(row.get("fallback", "False")).lower() == "true" for row in saved.values())
+    saved_candidate_fallbacks = sum(
+        str(row.get("fallback", "False")).lower() == "true" for row in saved.values()
+    )
     for prediction in predictions:
         image_id = prediction["image_id"]
         meta = metadata[image_id]
         image = (DATA / "images" / f"{image_id}.jpg").read_bytes()
         quality = run_a1(image, {"image_id": image_id})
         lesion = run_a3(image, {"quality_status": quality.get("quality_status")})
+        normalized_metadata = _metadata(image_id, meta)
         context = analyze_context(
-            age=int(float(meta["age"])) if meta.get("age") else None,
-            sex=meta.get("sex") or None,
-            lesion_location=meta.get("localization") or None,
+            age=normalized_metadata["age"],
+            sex=normalized_metadata["sex"],
+            lesion_location=normalized_metadata["lesion_location"],
         )
         diagnosis = {
             "predicted_class": prediction["pred"],
@@ -95,6 +98,7 @@ def main() -> None:
     id_mismatches = sum(not row["class_match"] for row in audited)
     decision_mismatches = sum(not row["decision_match"] for row in audited)
     report = {
+        "verification_kind": "policy-level equivalence using saved calibrated A2 predictions; not end-to-end inference",
         "inputs": {
             "images": str(DATA / "images"),
             "metadata": str(DATA / "metadata.csv"),
@@ -114,7 +118,7 @@ def main() -> None:
         "incorrect_malignant_case_mismatches": len(saved_error_ids.symmetric_difference(actual_error_ids)),
         "auto_triage_accuracy": (len(auto_rows) - len(wrong_auto)) / len(auto_rows) if auto_rows else None,
         "processing_errors": processing_errors,
-        "fallbacks": fallbacks,
+        "saved_candidate_fallbacks": saved_candidate_fallbacks,
         "incorrect_malignant_cases": malignant_wrong_auto,
     }
     with (EXPERIMENT / "policy_equivalence_per_image.csv").open("w", newline="", encoding="utf-8") as handle:
@@ -137,7 +141,9 @@ def main() -> None:
         f"- Correct / incorrect AUTO_TRIAGE: {report['correct_auto_triage']} / {report['incorrect_auto_triage']}",
         f"- Incorrect malignant / melanoma AUTO_TRIAGE: {report['incorrect_malignant_auto_triage']} / {report['incorrect_melanoma_auto_triage']}",
         f"- AUTO_TRIAGE accuracy: {report['auto_triage_accuracy']:.8%}",
-        f"- Processing errors / fallbacks: {processing_errors} / {fallbacks}",
+        f"- A1/A3 processing errors during this policy check: {processing_errors}",
+        f"- Saved-candidate fallback rows (historical reference field; not end-to-end remeasured): {saved_candidate_fallbacks}",
+        "- End-to-end A0/A2 inference: not performed by this policy-level check.",
         f"- Incorrect malignant case ID mismatches vs saved error list: {report['incorrect_malignant_case_mismatches']}",
         "",
         "## Policy",

@@ -8,10 +8,10 @@ temperature scaling a second time.
 import csv
 from collections import Counter
 from dataclasses import dataclass
+from datetime import datetime, timezone
 import json
 import logging
-from datetime import datetime, timezone
-from math import isfinite
+from math import isfinite, isnan
 from numbers import Real
 from pathlib import Path
 from uuid import uuid4
@@ -59,6 +59,10 @@ class SubmissionRow:
     a0_status: str | None = None
     a0_error: bool = False
     a0_reason_code: str | None = None
+    a3_processing_error: bool = False
+    safety_execution_error: bool = False
+    confidence: float | None = None
+    margin: float | None = None
 
     def csv_values(self) -> dict[str, str]:
         return {
@@ -69,20 +73,29 @@ class SubmissionRow:
 
 
 def read_official_ids(records_csv: str | Path) -> list[str]:
+    return [image_id for image_id, _ in read_submission_records(records_csv, official=True)]
+
+
+def read_submission_records(
+    records_csv: str | Path, *, official: bool
+) -> list[tuple[str, dict[str, str]]]:
     with Path(records_csv).open("r", encoding="utf-8-sig", newline="") as handle:
         reader = csv.DictReader(handle)
         if reader.fieldnames is None or "image_id" not in reader.fieldnames:
             raise ValueError("records.csv must contain an image_id column.")
-        ids = [(row.get("image_id") or "") for row in reader]
+        records = [dict(row) for row in reader]
+    ids = [(row.get("image_id") or "") for row in records]
     if any(not image_id.strip() for image_id in ids):
         raise ValueError("records.csv contains a blank image_id.")
     if len(ids) != len(set(ids)):
         raise ValueError("records.csv contains duplicate image_id values.")
-    if len(ids) != OFFICIAL_ROW_COUNT:
+    if official and len(ids) != OFFICIAL_ROW_COUNT:
         raise ValueError(
             f"An official run requires exactly {OFFICIAL_ROW_COUNT} unique IDs; found {len(ids)}."
         )
-    return ids
+    if not official and not ids:
+        raise ValueError("records.csv must contain at least one image_id.")
+    return list(zip(ids, records))
 
 
 def _find_image(image_dir: Path, image_id: str) -> Path | None:
@@ -105,13 +118,43 @@ def _read_image(image_dir: Path, image_id: str) -> tuple[bytes, ValueError | Non
         return b"", ValueError(f"unreadable image for image_id={image_id}: {type(exc).__name__}")
 
 
+_MISSING_METADATA_TEXT = frozenset({"", "nan", "na", "n/a", "null", "none", "<na>"})
+
+
+def _clean_optional_metadata(value: Any) -> Any:
+    if value is None:
+        return None
+    if isinstance(value, str):
+        value = value.strip()
+        return None if value.casefold() in _MISSING_METADATA_TEXT else value
+    if isinstance(value, float) and isnan(value):
+        return None
+    return value
+
+
+def _normalize_age(value: Any) -> Any:
+    value = _clean_optional_metadata(value)
+    if value is None or isinstance(value, bool):
+        return value
+    try:
+        numeric = float(value)
+    except (TypeError, ValueError):
+        return value
+    if isfinite(numeric) and numeric.is_integer():
+        return int(numeric)
+    return value
+
+
 def _metadata(image_id: str, record: Mapping[str, Any] | None = None) -> dict[str, Any]:
     record = record or {}
+    location = record.get("lesion_location")
+    if location is None:
+        location = record.get("localization")
     return {
         "image_id": image_id,
-        "age": record.get("age"),
-        "sex": record.get("sex"),
-        "lesion_location": record.get("lesion_location", record.get("localization")),
+        "age": _normalize_age(record.get("age")),
+        "sex": _clean_optional_metadata(record.get("sex")),
+        "lesion_location": _clean_optional_metadata(location),
     }
 
 
@@ -237,6 +280,13 @@ def _summary(rows: list[SubmissionRow], config: SubmissionConfig) -> dict[str, A
         "fallback_kinds": dict(sorted(Counter(row.fallback_kind for row in rows if row.fallback_kind).items())),
         "a1_failure_count": sum(row.a1_status != "PASS" for row in rows),
         "a1_system_error_count": sum(row.fallback_kind in {"a1_processing_error", "a1_exception"} for row in rows),
+        "current_processing_error_count": sum(
+            row.fallback_kind in {"a1_processing_error", "a1_exception"}
+            or row.a3_processing_error or row.safety_execution_error
+            for row in rows
+        ),
+        "a3_processing_error_count": sum(row.a3_processing_error for row in rows),
+        "safety_execution_error_count": sum(row.safety_execution_error for row in rows),
         "a0_mode": config.a0_mode,
         "a0_result_distribution": dict(sorted(a0_results.items())),
         "a0_per_image": [
@@ -287,6 +337,7 @@ def run_submission(
     a3_runner: Callable = run_a3,
     context_runner: Callable = analyze_context,
     safety_runner: Callable | None = None,
+    row_observer: Callable[[list[SubmissionRow]], None] | None = None,
 ) -> dict[str, Any]:
     """Run the standalone competition workflow and write a validated CSV.
 
@@ -297,9 +348,9 @@ def run_submission(
         raise ValueError("Official submissions must be written as health_submission.csv.")
     output_path = Path(output_csv)
     _archive_existing_submission(output_path)
-    ids = read_official_ids(records_csv) if official else _read_ids_for_test(records_csv)
-    if not official and len(ids) != len(set(ids)):
-        raise ValueError("records.csv contains duplicate image_id values.")
+    records = read_submission_records(records_csv, official=official)
+    ids = [image_id for image_id, _ in records]
+    metadata_by_id = {image_id: record for image_id, record in records}
     try:
         model = a2_factory()
     except Exception as exc:
@@ -310,7 +361,7 @@ def run_submission(
     rows: list[SubmissionRow] = []
     for image_id in ids:
         image_bytes, read_error = _read_image(directory, image_id)
-        metadata = _metadata(image_id)
+        metadata = _metadata(image_id, metadata_by_id[image_id])
 
         a0_status: str | None = None
         a0_error = False
@@ -378,6 +429,7 @@ def run_submission(
 
         a3_result: Mapping[str, Any] = {}
         a4_result: Mapping[str, Any] = {"missing_field_flags": []}
+        safety_execution_error = False
         try:
             a3_result = a3_runner(image_bytes, {**metadata, "quality_status": a1_result.get("quality_status")})
             a4_result = context_runner(
@@ -394,6 +446,7 @@ def run_submission(
         except Exception:
             logger.exception("Safety agent execution failed for image_id=%s; referral required", image_id)
             a5_result = {"safety_flag": "SAFETY_FLAG", "veto_auto_triage": True}
+            safety_execution_error = True
 
         decision = decide_competition(a1_result, a2_result, a5_result, config)
         rows.append(
@@ -412,8 +465,15 @@ def run_submission(
                 a0_status=a0_status,
                 a0_error=a0_error,
                 a0_reason_code=a0_reason_code,
+                a3_processing_error="processing_error" in a3_result.get("reliability_flags", []),
+                safety_execution_error=safety_execution_error,
+                confidence=float(a2_result["confidence"]),
+                margin=float(a2_result["margin"]),
             )
         )
+
+    if row_observer is not None:
+        row_observer(list(rows))
 
     summary = _summary(rows, config)
     summary_path = Path(summary_json) if summary_json else Path(output_csv).with_name("health_submission_summary.json")

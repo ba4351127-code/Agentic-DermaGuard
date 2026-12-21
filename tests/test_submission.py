@@ -16,6 +16,7 @@ from backend.submission import (
     read_official_ids,
     run_submission,
     validate_submission_csv,
+    _metadata,
 )
 from backend.submission_config import SubmissionConfig
 
@@ -288,6 +289,75 @@ def test_submission_config_records_exact_offline_policy():
         "offline_bypassed_a5_trigger": "LESION_THRESHOLD_UNSET",
         "live_auto_triage_enabled": False,
     }
+
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [("42.0", 42), ("", None), ("NaN", None), (float("nan"), None),
+     ("not-a-number", "not-a-number"), ("150", 150)],
+)
+def test_submission_metadata_age_normalization_preserves_invalid_values(raw, expected):
+    metadata = _metadata("img", {"age": raw, "sex": " female ", "localization": " arm "})
+    assert metadata["age"] == expected
+    assert metadata["sex"] == "female"
+    assert metadata["lesion_location"] == "arm"
+
+
+def test_submission_metadata_defaults_missing_fields_to_none():
+    assert _metadata("img", {"age": "NaN", "sex": "", "localization": "n/a"}) == {
+        "image_id": "img", "age": None, "sex": None, "lesion_location": None,
+    }
+
+
+def test_submission_propagates_associated_metadata_to_a4_without_ground_truth(tmp_path):
+    from backend.agents.a4_context import analyze_context
+
+    records = tmp_path / "records.csv"
+    images = tmp_path / "images"
+    images.mkdir()
+    rows = [
+        {"image_id": "second", "age": "150", "sex": "female", "localization": "leg", "dx": "mel"},
+        {"image_id": "first", "age": "42.0", "sex": "male", "localization": "scalp", "dx": "nv"},
+        {"image_id": "missing", "age": "NaN", "sex": "", "localization": "n/a", "dx": "bcc"},
+    ]
+    with records.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    image_bytes = {"second": b"image-second", "first": b"image-first", "missing": b"image-missing"}
+    for image_id, content in image_bytes.items():
+        (images / f"{image_id}.jpg").write_bytes(content)
+
+    full_probs = {label: (0.95 if label == "nv" else 0.05 / 6) for label in (
+        "akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"
+    )}
+    native = {**NATIVE, "probs": full_probs}
+    seen_agents = []
+    seen_context = []
+    model = FakeModel(native)
+    output = tmp_path / "health_submission.csv"
+    result = run_submission(
+        records, images, output, SubmissionConfig(0.95), official=False,
+        a0_runner=lambda image, metadata: seen_agents.append(("A0", image, metadata)) or {"status": "VALID"},
+        a1_runner=lambda image, metadata: seen_agents.append(("A1", image, metadata)) or A1_PASS,
+        a2_factory=lambda: model,
+        a3_runner=lambda image, metadata: seen_agents.append(("A3", image, metadata)) or A3_OK,
+        context_runner=lambda **metadata: seen_context.append(metadata) or analyze_context(**metadata),
+    )
+
+    assert model.calls == [image_bytes["second"], image_bytes["first"], image_bytes["missing"]]
+    assert seen_context == [
+        {"age": 150, "sex": "female", "lesion_location": "leg"},
+        {"age": 42, "sex": "male", "lesion_location": "scalp"},
+        {"age": None, "sex": None, "lesion_location": None},
+    ]
+    for _agent, image, metadata in seen_agents:
+        assert metadata["image_id"] in image.decode()
+        assert "dx" not in metadata
+    output_rows = validate_submission_csv(output, ["second", "first", "missing"], official=False)
+    assert [row["image_id"] for row in output_rows] == ["second", "first", "missing"]
+    assert [row["decision"] for row in output_rows] == ["REFER", "AUTO_TRIAGE", "AUTO_TRIAGE"]
+    assert result["rows_with_missing_patient_context"] == 1
 
 
 def test_offline_run_keeps_a3_threshold_unset_even_if_live_env_setting_exists(tmp_path, monkeypatch):
