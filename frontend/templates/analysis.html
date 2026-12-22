@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Analysis | DermaGuard</title>
+    <link rel="stylesheet" href="../static/css/style.css">
+</head>
+
+<body class="analysis-page">
+
+    <header class="upload-header">
+        <a href="home.html" class="brand">
+            ✳ Derma<span>Guard</span>
+        </a>
+        <a href="upload.html" class="back-link">← Back to Upload</a>
+    </header>
+
+    <main class="analysis-container">
+
+        <section class="analysis-heading">
+            <span class="section-tag">AI-POWERED SCREENING</span>
+            <h1>Analysis <span class="gradient-text">Overview</span></h1>
+            <p>Your image is evaluated through our specialized AI agents.</p>
+        </section>
+
+        <section class="analysis-card">
+
+            <div class="analysis-icon">✳</div>
+
+            <h2 id="resultTitle">Processing Screening Result...</h2>
+
+            <p id="resultDescription">
+                Please wait while the backend processes your uploaded image.
+            </p>
+
+            <!-- FINAL SCREENING RESULT -->
+            <div id="screeningResult" style="margin-top:20px; padding:20px; background:#f0f4ff; border-radius:12px;">
+
+                <h3>Screening Decision</h3>
+
+                <p id="decisionValue">Waiting for result...</p>
+                <p id="predictionValue">
+                    Model output class (not a diagnosis):
+                </p>
+
+                <p id="confidenceValue">
+                </p>
+                <p id="resultImageId"></p>
+
+                <p id="resultMessage"></p>
+
+            </div>
+
+            <!-- UPLOADED IMAGE -->
+            <div class="uploaded-image-card">
+                <h3>Uploaded Image</h3>
+
+                <img id="uploadedImage" src="" alt="Uploaded skin lesion image"
+                    style="max-width:240px; display:none; border-radius:12px;">
+
+                <p id="imageFileName"></p>
+            </div>
+
+            <!-- PATIENT CONTEXT -->
+            <div class="provided-context">
+                <h3>Provided Context</h3>
+
+                <p id="analysisAge">Age: Not provided</p>
+                <p id="analysisSex">Sex: Not provided</p>
+                <p id="analysisLocation">Lesion Location: Not provided</p>
+            </div>
+
+
+            <!-- SCREENING RATIONALE -->
+            <section class="screening-rationale">
+                <h3>Screening Rationale</h3>
+
+                <ul id="rationaleList">
+                    <li>Waiting for backend response.</li>
+                </ul>
+            </section>
+
+            <section class="agent-evidence">
+                <h3>Agent Evidence</h3>
+                <div id="agentResults" aria-live="polite"></div>
+            </section>
+
+            <!-- MULTI AGENT PIPELINE -->
+            <section class="workflow-section">
+
+                <div class="workflow-title">
+                    <span class="section-tag">MULTI-AGENT PIPELINE</span>
+
+                    <h2>How Our AI Agents Work</h2>
+
+                    <p>
+                        Seven specialized agents collaborate to provide
+                        a structured skin lesion screening assessment.
+                    </p>
+                </div>
+
+                <div class="workflow-container">
+
+                    <div class="workflow-node" data-agent="A0">
+                        <div class="workflow-number">A0</div>
+                        <div class="workflow-info">
+                            <span class="agent-category">INPUT GATE</span>
+                            <h3>Input Validation Agent</h3>
+                            <p>Validates image format and input integrity.</p>
+                            <span class="workflow-status">Waiting</span>
+                        </div>
+                    </div>
+
+                    <div class="workflow-connector">
+                        <span>ACCEPT</span>
+                    </div>
+
+                    <div class="workflow-node" data-agent="A1">
+                        <div class="workflow-number">A1</div>
+                        <div class="workflow-info">
+                            <span class="agent-category">IMAGE ASSESSMENT</span>
+                            <h3>Image Quality Agent</h3>
+                            <p>Evaluates blur, brightness, contrast and image quality.</p>
+                            <span class="workflow-status">Waiting</span>
+                        </div>
+                    </div>
+
+                    <div class="workflow-connector">
+                        <span>PASS</span>
+                    </div>
+
+                    <div class="workflow-node" data-agent="A2">
+                        <div class="workflow-number">A2</div>
+                        <div class="workflow-info">
+                            <span class="agent-category">MODEL ANALYSIS</span>
+                            <h3>Diagnosis Agent</h3>
+                            <p>Processes the image using the skin lesion model.</p>
+                            <span class="workflow-status">Waiting</span>
+                        </div>
+                    </div>
+
+                    <div class="workflow-connector">
+                        <span>CONTINUE</span>
+                    </div>
+
+                    <div class="workflow-node" data-agent="A3">
+                        <div class="workflow-number">A3</div>
+                        <div class="workflow-info">
+                            <span class="agent-category">LESION ASSESSMENT</span>
+                            <h3>Lesion Analysis Agent</h3>
+                            <p>Analyzes lesion-related image characteristics.</p>
+                            <span class="workflow-status">Waiting</span>
+                        </div>
+                    </div>
+
+                    <div class="workflow-connector">
+                        <span>CONTINUE</span>
+                    </div>
+
+                    <div class="workflow-node" data-agent="A4">
+                        <div class="workflow-number">A4</div>
+                        <div class="workflow-info">
+                            <span class="agent-category">CONTEXT EVALUATION</span>
+                            <h3>Context Analysis Agent</h3>
+                            <p>Evaluates patient context and missing information.</p>
+                            <span class="workflow-status">Waiting</span>
+                        </div>
+                    </div>
+
+                    <div class="workflow-connector">
+                        <span>CONTINUE</span>
+                    </div>
+
+                    <div class="workflow-node" data-agent="A5">
+                        <div class="workflow-number">A5</div>
+                        <div class="workflow-info">
+                            <span class="agent-category">SAFETY EVALUATION</span>
+                            <h3>Safety Review Agent</h3>
+                            <p>Reviews safety conditions and screening concerns.</p>
+                            <span class="workflow-status">Waiting</span>
+                        </div>
+                    </div>
+
+                    <div class="workflow-connector">
+                        <span>CONTINUE</span>
+                    </div>
+
+                    <div class="workflow-node coordinator-node" data-agent="A6">
+                        <div class="workflow-number">A6</div>
+                        <div class="workflow-info">
+                            <span class="agent-category">FINAL COORDINATION</span>
+                            <h3>Coordinator Agent</h3>
+                            <p>Combines available agent outputs and coordinates the final decision.</p>
+                            <span class="workflow-status">Waiting</span>
+                        </div>
+                    </div>
+
+                    <div class="workflow-connector">
+                        <span>FINAL DECISION</span>
+                    </div>
+
+                    <div class="workflow-output">
+                        <div class="output-icon">✓</div>
+                        <div>
+                            <h3>Final Screening Output</h3>
+                            <p>Consolidated result from the multi-agent pipeline.</p>
+                            <span id="finalWorkflowStatus" class="workflow-status">
+                                Waiting
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- EXCEPTION BRANCHES -->
+                <div class="workflow-branches">
+
+                    <!-- EXCEPTION BRANCHES -->
+                    <div class="workflow-branches">
+
+                        <div id="invalidInputBranch" class="branch-card rejection-branch" style="display:none;">
+                            <span class="branch-label">A0 · INVALID INPUT</span>
+                            <h4>Invalid Input</h4>
+                            <p>
+                                Input validation failed. Downstream agents
+                                are not executed.
+                            </p>
+                            <span class="workflow-status">INVALID_INPUT</span>
+                        </div>
+
+                        <div id="reimageBranch" class="branch-card reimage-branch" style="display:none;">
+                            <span class="branch-label">A1 · RE_IMAGE</span>
+                            <h4>Image Quality Failed</h4>
+                            <p>
+                                Image quality requirements were not met.
+                                Please upload a suitable image.
+                            </p>
+                            <span class="workflow-status">RE_IMAGE</span>
+                        </div>
+
+                    </div>
+            </section>
+
+            <!-- SAFETY NOTE -->
+            <div class="analysis-note">
+                <strong>Important:</strong>
+                DermaGuard is a screening-support tool, not a substitute
+                for professional medical diagnosis. Please consult a
+                qualified healthcare professional for medical evaluation.
+            </div>
+
+            <a href="upload.html" class="upload-button analysis-back-button">
+                Back to Upload
+            </a>
+
+        </section>
+
+    </main>
+
+    <script src="../static/js/main.js"></script>
+
+</body>
+
+</html>

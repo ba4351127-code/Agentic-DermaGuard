@@ -1,3 +1,4 @@
+ feature/frontend
 
 # Python cache
 __pycache__/
@@ -15,3 +16,25 @@ data/validation_check/
 
 # Generated test output
 notebooks/*results.csv
+=======
+.venv/
+.venv312/
+__pycache__/
+*.py[cod]
+.env
+hidden_predictions.csv
+
+# Local test/run scratch directories
+.run-tmp-*/
+.verify-*/
+.check-out-*/
+
+# A2 model weights and artifacts
+models/
+records.csv
+**/records.csv
+health_submission*.csv
+**/health_submission*.csv
+*.pth
+**/*.pth
+ develop
