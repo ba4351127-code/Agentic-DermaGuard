@@ -34,4 +34,3 @@ class MappedNetwork:
                 return self.module(inputs)
             finally:
                 self.module.to("meta")
-

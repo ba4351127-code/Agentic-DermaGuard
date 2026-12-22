@@ -50,4 +50,3 @@ def initialize():
                 raise RuntimeError(f"Invalid model artifact: {name}")
     for agent in ("a0", "a2"):
         os.environ[agent.upper() + "_MODEL_DIR"] = str(directory / agent)
-

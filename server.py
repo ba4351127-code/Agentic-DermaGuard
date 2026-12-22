@@ -50,4 +50,3 @@ async def protect(request, call_next):
 
 app.add_middleware(CORSMiddleware, allow_origins=[origin],
                    allow_methods=["GET","POST"], allow_headers=["Content-Type"])
-
