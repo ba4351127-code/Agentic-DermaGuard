@@ -16,8 +16,8 @@ services:
       - key: SEQUENTIAL_A0
         value: "1"
       - key: MODEL_REPO
-        sync: false
+        value: bhavna-5/dermaguard-frozen-atlas
       - key: MODEL_REVISION
-        sync: false
+        value: a6cc1c29d4cdcc3fefaa669ab975e31c7b0f0aac
       - key: MODEL_READ_TOKEN
         sync: false

@@ -2,7 +2,7 @@
 
 ## Backend: Render
 
-Create the service from this repository and use the root `render.yaml` Blueprint. The Docker image starts one Uvicorn worker and initializes only the pinned A0/A2 artifacts listed in `manifest.json`. Set `MODEL_REPO` to the private model repository, `MODEL_REVISION` to its immutable 40 character commit SHA, and `MODEL_READ_TOKEN` to a read only token. The token is removed from the process environment immediately after startup retrieval. The service downloads no caller supplied paths or URLs and checks all nine files against their expected size and SHA-256.
+Create the service from this repository and use the root `render.yaml` Blueprint. The Docker image starts one Uvicorn worker and initializes only the pinned A0/A2 artifacts listed in `manifest.json`. The Blueprint pins `MODEL_REPO=bhavna-5/dermaguard-frozen-atlas` to revision `a6cc1c29d4cdcc3fefaa669ab975e31c7b0f0aac`; set `MODEL_READ_TOKEN` to a fine-grained, read-only token scoped to this repository. The token is removed from the process environment immediately after startup retrieval. The service downloads no caller supplied paths or URLs and checks all nine files against their expected size and SHA-256.
 
 Do not upload private artifacts until their owner has authorized it. The source repository contains the manifest and model code, not the private deployment bundle.
 
