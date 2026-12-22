@@ -2,6 +2,9 @@
 import cv2
 import numpy as np
 import json
+ feature/frontend
+from pathlib import Path
+
 import logging
 from pathlib import Path
 
@@ -9,6 +12,7 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 
+develop
 def load_quality_thresholds():
     config_path = (
         Path(__file__).resolve().parents[2]
@@ -206,10 +210,17 @@ def run_agent(image_bytes: bytes, metadata: dict) -> dict:
             "metrics": metrics
         }
 
+ feature/frontend
+    except Exception as error:
+        return failure_response(
+            "processing_error",
+            f"Image processing failed: {str(error)}"
+
     except Exception:
         image_id = metadata.get("image_id") if isinstance(metadata, dict) else None
         logger.exception("A1 image processing failed for image_id=%s", image_id)
         return failure_response(
             "processing_error",
             "Image processing failed due to an internal error."
+ develop
         )
