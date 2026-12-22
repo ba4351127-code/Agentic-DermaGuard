@@ -1,0 +1,38 @@
+{
+  "a0/a0_backbone.pth": {
+    "sha256": "143812ef845dd19dd2f4c4e7617bdedfca26961b59bec638173ae0feca34351e",
+    "bytes": 94350803
+  },
+  "a0/a0_model.joblib": {
+    "sha256": "a73e0dda66dbaf656a3ad05fc37bdd6fe9014abe4b69c58e8dc248a499f526be",
+    "bytes": 1125778
+  },
+  "a0/a0_config.json": {
+    "sha256": "dbf055aa4d1939b4570399a036a19af4baddaf538850f4aec8a9b8e81e67476c",
+    "bytes": 671
+  },
+  "a2/a2_config.json": {
+    "sha256": "307c04323944aefcb303aae44b9dea13ccedd3278a3c032b66833f57349bf901",
+    "bytes": 439
+  },
+  "a2/resnet18.pth": {
+    "sha256": "97d8cd78bd2ebcacdde57fd399f72ca5abb942b904ce5cefcb856b3ea3166f85",
+    "bytes": 44799755
+  },
+  "a2/resnet50.pth": {
+    "sha256": "6b111cb99e5d00e4ea798bbaeb888cf55961991f4dcae563d81fa3fb2067745e",
+    "bytes": 94407813
+  },
+  "a2/efficientnet_b0.pth": {
+    "sha256": "8a7d6ec3aac47696e7bd15925116193463ef2a2e6df96add9b3bb6c13a3e35cd",
+    "bytes": 16367391
+  },
+  "a2/densenet121.pth": {
+    "sha256": "b5ff3c205130048fa799a8806f9ae2a0ba231e449613f81fe8ab871c081fa069",
+    "bytes": 28452037
+  },
+  "a2/mobilenet_v3_large.pth": {
+    "sha256": "ed3f277ead79812d63efa1e4b20a540b2b56cd652936e368814aa488afd96e62",
+    "bytes": 17052921
+  }
+}

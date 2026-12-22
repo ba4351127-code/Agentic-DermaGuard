@@ -1,0 +1,11 @@
+**
+!backend/
+!backend/**/*.py
+!backend/*.py
+!backend/agents/
+!requirements.txt
+!server.py
+!model_init.py
+!manifest.json
+!data/
+!data/dataset_info.json
