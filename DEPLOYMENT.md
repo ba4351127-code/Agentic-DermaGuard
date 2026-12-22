@@ -8,7 +8,7 @@ Do not upload private artifacts until their owner has authorized it. The source 
 
 `SEQUENTIAL_MODELS=1` maps one A2 checkpoint into memory for each forward pass and immediately releases it. `SEQUENTIAL_A0=1` applies the same policy to A0. The model architectures, checkpoints, preprocessing, ensemble order, probability averaging, temperature scaling, thresholds, and safety rules remain unchanged. Keep the live automatic triage thresholds unset.
 
-Render Free has a 512 MiB RAM limit. The prior measured peak was 729 MiB. With both sequential flags and three repeated real inferences, the local process peaked at 519.2 MiB, so the Free plan is not supported by the measured evidence. The Blueprint selects `1c-2g` to leave runtime memory headroom. Provisioning that paid plan requires explicit approval; do not deploy this Blueprint until approval is granted.
+Render Free has a 512 MiB RAM limit. In a Linux Docker cgroup capped at 512 MiB (with swap disabled), the optimized single-worker service used 305.3 MiB peak during startup and 341.5 MiB peak across ten consecutive real requests. That leaves 170.5 MiB below the container limit in this local measurement. Requests took 5.1–7.8 seconds with the test container capped at 0.1 CPU. The clean Linux baseline and optimized service returned byte-for-byte equivalent JSON for the representative `ISIC_0025661` inference. These measurements support attempting Render Free; confirm actual service memory after deployment and stop if it approaches the limit. CPU thread pools are capped at one thread in the image. The Blueprint uses Free only and creates one instance.
 
 ## Frontend: Vercel
 

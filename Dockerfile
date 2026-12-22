@@ -7,7 +7,7 @@ RUN pip install --no-cache-dir -r requirements.txt && pip install --no-cache-dir
 COPY backend/ backend/
 COPY data/dataset_info.json data/
 COPY server.py model_init.py manifest.json ./
-ENV MALLOC_ARENA_MAX=2
+ENV MALLOC_ARENA_MAX=2 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 USER app
 EXPOSE 7860
 CMD ["sh","-c","exec python -m uvicorn server:app --host 0.0.0.0 --port \"${PORT:-7860}\" --workers 1 --no-access-log"]
