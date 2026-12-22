@@ -21,6 +21,7 @@ import torch
 import torch.nn as nn
 from PIL import Image, ImageOps
 from torchvision import models, transforms
+from backend.weights import MappedNetwork
 
 
 class SkinValidationAgent:
@@ -30,14 +31,14 @@ class SkinValidationAgent:
         art = joblib.load(os.path.join(model_dir, "a0_model.joblib"))
         self.scaler, self.clf, self.pca = art["scaler"], art["clf"], art["pca"]
         bb_path = os.path.join(model_dir, "a0_backbone.pth")
-        if os.path.exists(bb_path):
+        def make_backbone():
             bb = models.resnet50(weights=None)
             bb.fc = nn.Identity()
-            bb.load_state_dict(torch.load(bb_path, map_location="cpu"))
-        else:  # fallback: same stock ImageNet weights (needs internet once)
-            bb = models.resnet50(weights=models.ResNet50_Weights.IMAGENET1K_V2)
-            bb.fc = nn.Identity()
-        self.backbone = bb.to(self.device).eval()
+            return bb
+        # A0 can be sequentially mapped in memory constrained deployments. The
+        # default stays resident for faster local batch validation.
+        sequential_a0 = os.getenv("SEQUENTIAL_A0", "0") == "1"
+        self.backbone = MappedNetwork(make_backbone, bb_path, serial=sequential_a0)
         self.tf = transforms.Compose([transforms.ToTensor(),
                                       transforms.Normalize(self.cfg["mean"], self.cfg["std"])])
 
@@ -63,7 +64,7 @@ class SkinValidationAgent:
         buf.seek(0)
         return Image.open(buf).convert("RGB")
 
-    @torch.no_grad()
+    @torch.inference_mode()
     def _embed(self, img):
         x = self.tf(self._prep(img)).unsqueeze(0).to(self.device)
         with torch.autocast("cuda", enabled=self.device.type == "cuda"):

@@ -1,4 +1,6 @@
 import re
+import io
+from PIL import Image
 import logging
 from pathlib import Path
 from typing import Any, Literal
@@ -71,6 +73,15 @@ async def predict(
         raise HTTPException(400, "The uploaded image is empty.")
     if len(image_bytes) > settings.max_image_bytes:
         raise HTTPException(413, "The uploaded image exceeds the configured size limit.")
+    # Guard decoded memory before A0. Never resize or otherwise alter a model input.
+    try:
+        with Image.open(io.BytesIO(image_bytes)) as header:
+            if header.width * header.height > 2_100_000:
+                raise HTTPException(413, "This demo accepts images up to 2.1 megapixels.")
+    except Image.DecompressionBombError:
+        raise HTTPException(413, "Image exceeds the safe pixel limit.") from None
+    except (OSError, ValueError, SyntaxError):
+        pass  # Leave unreadable image decisions to A0.
 
     resolved_id = image_id or Path(image.filename or "image").stem
     if not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", resolved_id):

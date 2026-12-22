@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: dermaguard-atlas-api
+    runtime: docker
+    # The measured peak exceeds Free's 512 MiB limit. Provisioning this paid plan requires approval.
+    plan: 1c-2g
+    numInstances: 1
+    autoDeployTrigger: "off"
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: FRONTEND_ORIGIN
+        value: https://dermaguard-atlas.vercel.app
+      - key: SEQUENTIAL_MODELS
+        value: "1"
+      - key: SEQUENTIAL_A0
+        value: "1"
+      - key: MODEL_REPO
+        sync: false
+      - key: MODEL_REVISION
+        sync: false
+      - key: MODEL_READ_TOKEN
+        sync: false

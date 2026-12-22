@@ -9,6 +9,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 from PIL import Image
 from torchvision import models, transforms
+from backend.weights import MappedNetwork
 
 MODEL_VERSION = "a2-ensemble-v1"
 
@@ -45,9 +46,9 @@ class DiagnosisAgent:
         ])
         self.models = []
         for name in cfg["final_models"]:
-            m = _build(name, len(self.classes))
-            m.load_state_dict(torch.load(os.path.join(model_dir, f"{name}.pth"), map_location="cpu"))
-            self.models.append(m.to(self.device).eval())
+            self.models.append(MappedNetwork(
+                lambda name=name: _build(name, len(self.classes)),
+                os.path.join(model_dir, f"{name}.pth")))
 
     @staticmethod
     def _load(src):
@@ -62,7 +63,7 @@ class DiagnosisAgent:
         except Exception as e:
             raise ValueError("unreadable image") from e
 
-    @torch.no_grad()
+    @torch.inference_mode()
     def predict(self, img_src):
         x = self.tf(self._load(img_src)).unsqueeze(0).to(self.device)
         # 1) average the softmax outputs of the 5 networks
