@@ -242,6 +242,36 @@ function zoom(level = 1) {
   $("#minus").onclick = () => zoom(level - 0.5);
   $("#fit").onclick = () => zoom();
 }
+async function waitForService(apiBase, status, heading) {
+  const deadline = Date.now() + 5 * 60 * 1000;
+  let attempts = 0;
+  while (Date.now() < deadline) {
+    attempts += 1;
+    heading.textContent = "Starting the screening service";
+    status.textContent = attempts === 1
+      ? "Waking the service. This can take about a minute after idle. Your image has not been uploaded."
+      : "Still waiting for the service to become ready. Your image has not been uploaded.";
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const response = await fetch(`${apiBase}/health`, {
+        method: "GET",
+        cache: "no-store",
+        signal: controller.signal,
+      });
+      if (response.ok) {
+        const health = await response.json().catch(() => null);
+        if (health?.status === "ok") return;
+      }
+    } catch {
+      // Render may return a transient response while a free instance starts.
+    } finally {
+      clearTimeout(timeout);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+  }
+  throw Error("The service did not become ready within five minutes. Your image was not uploaded; please retry.");
+}
 if (!home) zoom();
 function add(parent, tag, value) {
   const el = document.createElement(tag);
@@ -255,7 +285,9 @@ if (page === "upload") {
     preview = $("#imagePreview"),
     message = $("#uploadMessage"),
     submit = $("[type=submit]"),
-    dialog = $("dialog");
+    dialog = $("dialog"),
+    status = $("#screeningStatus"),
+    heading = $("#busy");
   let url;
   function clear(error = "") {
     if (url) URL.revokeObjectURL(url);
@@ -331,9 +363,14 @@ if (page === "upload") {
       }
     submit.disabled = true;
     message.textContent = "";
+    status.textContent = "";
     dialog.showModal();
     try {
       const apiBase = window.DERMAGUARD_API_BASE_URL || "";
+      if (!apiBase) throw Error("The screening service is not configured.");
+      await waitForService(apiBase, status, heading);
+      heading.textContent = "Analyzing your image";
+      status.textContent = "Service ready. Sending your image once for screening.";
       const response = await fetch(`${apiBase}/predict`, { method: "POST", body: data });
       const result = await response.json().catch(() => null);
       if (!response.ok || !result?.decision)

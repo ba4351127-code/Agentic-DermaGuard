@@ -133,14 +133,16 @@
         </p>
         <dialog aria-labelledby="busy">
           <div class="eyebrow">AI screening</div>
-          <h2 id="busy">Analyzing your image</h2>
+          <h2 id="busy">Starting the screening service</h2>
           <div
             class="loader"
             role="progressbar"
             aria-label="Analysis in progress"
           ></div>
           <div class="flow"></div>
-          <p>Illustrative workflow · Live agent progress is unavailable.</p>
+          <p id="screeningStatus" aria-live="polite">
+            The first request after idle can take about a minute.
+          </p>
         </dialog>
       </div>
     </main>
