@@ -67,6 +67,9 @@ def test_unavailable(fault):
 def test_prediction_text(label):
     result = explain_prediction(label, 0.641)
     assert result["confidence"] == 0.641
-    assert all(result[key] for key in ("description", "meaning", "limitations", "next_steps", "full_name"))
+    assert result["confidence_category"] == "Moderate confidence"
+    assert all(result[key] for key in ("description", "meaning", "limitations", "next_steps", "full_name", "confidence_category"))
+    assert explain_prediction(label, 0.85)["confidence_category"] == "High confidence"
+    assert explain_prediction(label, 0.35)["confidence_category"] == "Low confidence"
     with pytest.raises(ValueError):
         explain_prediction(label, float("nan"))

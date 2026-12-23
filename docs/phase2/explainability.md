@@ -34,7 +34,7 @@ The UI legend uses purple (#440154), green (#21918c) and yellow (#fde725) for lo
 
 ## Prediction explanations
 
-`backend/explainability/predictions.py` exports `explain_prediction(label, confidence) -> dict`. Pass the native A2 pred and conf. The return includes the full label, description, meaning, exact numerical confidence, confidence note, limitations and general next steps. Unknown labels and invalid scores raise ValueError. Existing aggregate validation scores and saved predictions do not define evaluated patient-facing confidence bands. The adapter applies no confidence cutoffs.
+`backend/explainability/predictions.py` exports `explain_prediction(label, confidence) -> dict`. Pass the native A2 pred and conf. The return includes the full label, description, meaning, exact numerical confidence, plain-language `confidence_category` (`High confidence` >= 0.80, `Moderate confidence` >= 0.50, `Low confidence` < 0.50 — informational display only, retaining all existing decision thresholds), confidence note, limitations and general next steps. Unknown labels and invalid scores raise ValueError. Existing aggregate validation scores and saved predictions do not define evaluated patient-facing confidence bands, and the adapter applies no decision cutoffs.
 
 Descriptions were checked against the dataset taxonomy and public dermatology references. Independent clinician sign-off is outstanding. [ISIC class definitions](https://challenge.isic-archive.com/landing/2018/47/), [DermNet on pigmented lesions](https://dermnetnz.org/topics/pigmented-skin-lesions), [DermNet on dermatofibroma](https://dermnetnz.org/topics/dermatofibroma), [AAD on diagnostic assessment](https://www.aad.org/public/diseases/skin-cancer/types/common/melanoma/diagnose-treat).
 
