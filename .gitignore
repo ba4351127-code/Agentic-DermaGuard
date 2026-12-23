@@ -1,22 +1,3 @@
- feature/frontend
-
-# Python cache
-__pycache__/
-*.py[cod]
-
-# Virtual environments
-venv/
-.venv/
-
-# Environment secrets
-.env
-
-# Local validation dataset
-data/validation_check/
-
-# Generated test output
-notebooks/*results.csv
-=======
 .venv/
 .venv312/
 __pycache__/
@@ -37,4 +18,3 @@ health_submission*.csv
 **/health_submission*.csv
 *.pth
 **/*.pth
- develop

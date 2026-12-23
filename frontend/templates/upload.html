@@ -1,101 +1,151 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upload Image | DermaGuard</title>
-    <link rel="stylesheet" href="../static/css/style.css">
-</head>
-
-<body class="upload-page">
-
-    <header class="upload-header">
-        <a href="home.html" class="brand">
-            ✳ Derma<span>Guard</span>
-        </a>
-        <a href="home.html" class="back-link">← Back to Home</a>
-    </header>
-
-    <main class="upload-container">
-
-        <div class="upload-heading">
-            <span class="section-tag">SKIN LESION SCREENING</span>
-            <h1>Upload your <span class="gradient-text">Image</span></h1>
-            <p>Submit a suitable dermoscopic image for AI-assisted screening.</p>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Screening workspace | Agentic-DermaGuard</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <script defer src="/static/js/api-config.js"></script>
+    <script defer src="/static/js/main.js"></script>
+  </head>
+  <body data-page="upload">
+    <header></header>
+    <main>
+      <div class="work">
+        <div class="between">
+          <h1>Screening workspace</h1>
+          <span class="meta">Dermoscopic imaging</span>
         </div>
-
-        <!-- Form starts here -->
-        <form id="uploadForm" method="POST" enctype="multipart/form-data">
-
-            <div class="upload-card">
-
-                <div class="upload-icon">↑</div>
-                <h2>Upload Dermoscopic Image</h2>
-                <p>Choose an image from your device</p>
-
-                <label for="skinImage" class="drop-zone">
-                    <div class="drop-icon">＋</div>
-                    <h3>Click to browse image</h3>
-                    <p>Supported formats: JPG, JPEG, PNG</p>
-
-                    <input type="file" id="skinImage" name="file" accept=".jpg,.jpeg,.png" required>
-                </label>
-
-                <div id="previewContainer" class="preview-container">
-                    <img id="imagePreview" alt="Selected skin image preview">
-                    <p id="fileName"></p>
-                </div>
-
-                <div class="patient-details">
-                    <h2>Additional Context <span>(Optional)</span></h2>
-
-                    <div class="form-grid">
-
-                        <div class="form-group">
-                            <label for="age">Age</label>
-                            <input type="number" id="age" name="age" min="1" max="120" placeholder="Enter age">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="sex">Sex</label>
-                            <select id="sex" name="sex">
-                                <option value="">Select</option>
-                                <option value="female">Female</option>
-                                <option value="male">Male</option>
-                                <option value="other">Other</option>
-                                <option value="prefer_not_to_say">Prefer not to say</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group full-width">
-                            <label for="location">Lesion Location</label>
-                            <input type="text" id="location" name="lesion_location" placeholder="e.g. Arm, Face, Back">
-                        </div>
-
-                    </div>
-                </div>
-
-                <div class="upload-disclaimer">
-                    <strong>Important:</strong>
-                    DermaGuard is a screening-support tool, not a substitute
-                    for professional medical diagnosis.
-                </div>
-
-                <button type="submit" class="upload-button">
-                    Continue to AI Screening →
-                </button>
-
-                <p id="uploadMessage" class="upload-message"></p>
-
+        <form id="uploadForm" class="workspace">
+          <section class="viewer">
+            <div class="toolhead">
+              <i data-icon="scan"></i>
+              <h2>Image viewer</h2>
+              <span id="fileName"></span>
             </div>
-
+            <input
+              hidden
+              type="file"
+              id="skinImage"
+              name="image"
+              accept=".jpg,.jpeg,.png"
+            />
+            <div id="drop">
+              <div id="empty">
+                <div class="target"><i data-icon="image-up"></i></div>
+                <h3>Drop a dermoscopic image here</h3>
+                <p>JPG, JPEG or PNG · Up to 10 MB</p>
+                <button type="button" class="plain browse">Browse Files</button>
+              </div>
+              <div hidden id="selected">
+                <div class="viewport">
+                  <img id="imagePreview" alt="Submitted dermoscopic image" />
+                </div>
+                <div class="tools">
+                  <button
+                    type="button"
+                    data-tip="Zoom out"
+                    aria-label="Zoom out"
+                    id="minus"
+                  >
+                    <i data-icon="zoom-out"></i></button
+                  ><output id="scale">100%</output
+                  ><button
+                    type="button"
+                    data-tip="Zoom in"
+                    aria-label="Zoom in"
+                    id="plus"
+                  >
+                    <i data-icon="zoom-in"></i></button
+                  ><button
+                    type="button"
+                    data-tip="Fit image"
+                    aria-label="Fit image"
+                    id="fit"
+                  >
+                    <i data-icon="expand"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="toolbar">
+              <span id="guidance"
+                ><i data-icon="focus"></i>Center the lesion. Use even lighting
+                and avoid blur, glare or obstructions.</span
+              >
+              <div id="edit" hidden>
+                <button type="button" class="browse">
+                  <i data-icon="replace"></i>Replace image</button
+                ><button type="button" id="remove">
+                  <i data-icon="trash"></i>Remove
+                </button>
+              </div>
+            </div>
+          </section>
+          <section class="context">
+            <div class="toolhead">
+              <i data-icon="user-round"></i>
+              <h2>Patient context</h2>
+              <span>Optional</span>
+            </div>
+            <div class="fields">
+              <label
+                >Age <span>Years</span
+                ><input
+                  type="number"
+                  id="age"
+                  name="age"
+                  min="1"
+                  max="120"
+                  placeholder="1–120"
+              /></label>
+              <label
+                >Sex<select name="sex" id="sex">
+                  <option value="">Select sex</option>
+                  <option value="female">Female</option>
+                  <option value="male">Male</option>
+                  <option value="other">Other</option>
+                  <option value="prefer_not_to_say">Prefer not to say</option>
+                </select></label
+              >
+              <label
+                >Lesion location<input
+                  name="lesion_location"
+                  id="location"
+                  placeholder="e.g. Scalp or forearm"
+              /></label>
+            </div>
+            <div class="run">
+              <small
+                ><i data-icon="info"></i>Use de-identified demo images only. Do
+                not enter personal information.</small
+              >
+              <p id="uploadMessage" role="alert"></p>
+              <button type="submit" class="btn">
+                Run AI Screening <i data-icon="arrow-right"></i>
+              </button>
+            </div>
+          </section>
         </form>
-        <!-- Form ends here -->
-
+        <p class="note">
+          The preview and report stay in this tab until you close it or start a
+          new screening.
+        </p>
+        <dialog aria-labelledby="busy">
+          <div class="eyebrow">AI screening</div>
+          <h2 id="busy">Starting the screening service</h2>
+          <div
+            class="loader"
+            role="progressbar"
+            aria-label="Analysis in progress"
+          ></div>
+          <div class="flow"></div>
+          <p id="screeningStatus" aria-live="polite">
+            The first request after idle can take about a minute.
+          </p>
+        </dialog>
+      </div>
     </main>
-
-    <script src="../static/js/main.js"></script>
-</body>
-
+    <footer></footer>
+  </body>
 </html>

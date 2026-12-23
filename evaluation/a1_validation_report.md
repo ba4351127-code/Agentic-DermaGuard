@@ -1,4 +1,7 @@
 # A1 – Image Quality Agent Validation Report
+
+> Member supplied report. The repository integration audit did not independently reproduce these dataset counts or feature comparisons; treat them as reported prototype results.
+
 ## 1. Overview
 The A1 Image Quality Agent evaluates uploaded skin lesion images before they proceed to further analysis.
 
