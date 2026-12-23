@@ -3,126 +3,32 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Intelligent skin lesion screening | Agentic-DermaGuard</title>
-    <link rel="stylesheet" href="/static/css/style.css" />
-    <script defer src="/static/js/main.js"></script>
-    <script defer src="/static/js/scope.js"></script>
+    <title>DermaGuard | Screening workspace</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/static/css/workspace.css" />
+    <script src="/static/js/api-config.js" defer></script>
+    <script type="module" src="/static/js/workspace.js"></script>
   </head>
-  <body data-page="home">
-    <header></header>
-    <main>
-      <section id="platform" class="wrap intro">
-        <div class="copy">
-          <div class="eyebrow">Multi-agent dermatology AI</div>
-          <h1>
-            Beyond Classification.<br />Intelligent Skin<br /><em
-              >Lesion Screening.</em
-            >
-          </h1>
-          <p>
-            Seven specialized AI agents working together to evaluate dermoscopic
-            images, explain model evidence and support safety-aware referral
-            decisions.
-          </p>
-          <div class="actions hero-buttons">
-            <a class="btn primary-button" href="upload.html"
-              >Launch Screening <i data-icon="arrow-up-right"></i
-            ></a>
-            <a class="link" href="#architecture"
-              >Explore the Architecture <i data-icon="arrow-down"></i
-            ></a>
-          </div>
-          <small
-            ><i data-icon="flask-conical"></i>Research prototype · For
-            demonstration only</small
-          >
-        </div>
-        <figure
-          aria-label="Illustrative dermoscopic image translated into a digital surface and passed through seven agents"
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <div class="bar">
+        <a class="brand" href="#home"
+          ><span class="mark" aria-hidden="true">✚</span>DermaGuard</a
         >
-          <div class="scope">
-            <canvas width="840" height="840"></canvas
-            ><svg id="reticle" viewBox="0 0 600 510" aria-hidden="true"></svg>
-          </div>
-          <figcaption>Illustrative workflow</figcaption>
-          <div id="mini" aria-hidden="true"></div>
-        </figure>
-      </section>
-      <section id="architecture" class="block">
-        <div class="wrap">
-          <div class="eyebrow">AI architecture</div>
-          <div class="between">
-            <h2>Seven agents. <em>One workflow.</em></h2>
-            <a class="link" href="#pipeline"
-              >Explore the pipeline <i data-icon="arrow-down"></i
-            ></a>
-          </div>
-          <div class="bento"></div>
-          <div id="pipeline">
-            <div class="eyebrow">Interactive pipeline</div>
-            <h3>Trace the evidence</h3>
-            <div class="flow"></div>
-            <div id="stage" aria-live="polite">
-              <span id="number"></span>
-              <div>
-                <h4 id="agentName"></h4>
-                <p id="explain"></p>
-              </div>
-              <button id="next" type="button" class="plain">
-                Next agent <i data-icon="arrow-right"></i>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section class="wrap split" id="how">
-        <div>
-          <div class="eyebrow">How it works</div>
-          <h2>From image<br />to evidence.</h2>
-          <a class="btn" href="upload.html"
-            >Launch Screening <i data-icon="arrow-up-right"></i
-          ></a>
-        </div>
-        <ol>
-          <li>
-            <h4>Upload a dermoscopic image</h4>
-            <p>
-              Choose a de-identified image. Add age, sex or lesion location if
-              available.
-            </p>
-          </li>
-          <li>
-            <h4>Run the screening</h4>
-            <p>
-              Validation and image quality checks determine whether the analysis
-              can proceed. A safety review informs the referral decision.
-            </p>
-          </li>
-          <li>
-            <h4>Inspect the report</h4>
-            <p>
-              Explore the decision, compare available class probabilities and
-              expand each agent’s evidence.
-            </p>
-          </li>
-        </ol>
-      </section>
-      <section class="block" id="about">
-        <div class="wrap split">
-          <div>
-            <div class="eyebrow">About Agentic-DermaGuard</div>
-            <h3>Research limitations</h3>
-          </div>
-          <p>
-            This research prototype explores how multiple agents can support
-            skin lesion screening. Image quality, model errors and approximate
-            lesion boundaries can affect results. Automated triage is disabled.
-            The system cannot establish or rule out a diagnosis. Consult a
-            qualified clinician for medical concerns.
-          </p>
-        </div>
-      </section>
-    </main>
-    <footer></footer>
+        <nav aria-label="Primary">
+          <a href="#home">Home</a><a href="#screening">New Screening</a
+          ><a href="#history">History</a><a href="#profile">Profile</a>
+        </nav>
+      </div>
+    </header>
+    <main id="content" tabindex="-1"></main>
+    <footer>
+      <div class="bar">
+        <strong>Agentic-DermaGuard</strong
+        ><span>Research prototype · For research use only</span
+        ><a href="#about">About</a>
+      </div>
+    </footer>
   </body>
 </html>
