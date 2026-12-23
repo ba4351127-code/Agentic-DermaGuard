@@ -3,6 +3,10 @@
 !backend/**/*.py
 !backend/*.py
 !backend/agents/
+!frontend/
+!frontend/static/
+!frontend/static/visual_assets/
+!frontend/static/visual_assets/*.py
 !requirements.txt
 !server.py
 !model_init.py
