@@ -420,9 +420,16 @@ def configured_router(**providers):
 
     visuals = {"gradcam_heatmap": gradcam, **providers.pop("visuals", {})}
     providers.setdefault("comparison", member_comparison)
-    auth = SupabaseAuth(
-        os.environ["SUPABASE_URL"], os.environ["SUPABASE_PUBLISHABLE_KEY"]
-    )
+    if os.getenv("SUPABASE_URL") and os.getenv("SUPABASE_PUBLISHABLE_KEY"):
+        auth = SupabaseAuth(
+            os.environ["SUPABASE_URL"], os.environ["SUPABASE_PUBLISHABLE_KEY"]
+        )
+    elif os.getenv("DATABASE_URL"):
+        from backend.auth.neon import NeonAuth
+
+        auth = NeonAuth(os.environ["DATABASE_URL"])
+    else:
+        raise KeyError("Configure SUPABASE_URL/SUPABASE_PUBLISHABLE_KEY or DATABASE_URL.")
     version = os.environ["DERMAGUARD_MODEL_VERSION"].strip()
     if not version:
         raise ValueError("A verified model version is required.")

@@ -132,13 +132,11 @@ async def predict(
         ) from exc
 
 
-_V2_REQUIRED_ENV = (
-    "SUPABASE_URL",
-    "SUPABASE_PUBLISHABLE_KEY",
-    "DERMAGUARD_HISTORY_DB",
-    "DERMAGUARD_MODEL_VERSION",
+_V2_AUTH_CONFIGURED = bool(
+    (os.getenv("SUPABASE_URL") and os.getenv("SUPABASE_PUBLISHABLE_KEY"))
+    or os.getenv("DATABASE_URL")
 )
-if all(os.getenv(key) for key in _V2_REQUIRED_ENV):
+if _V2_AUTH_CONFIGURED and os.getenv("DERMAGUARD_HISTORY_DB") and os.getenv("DERMAGUARD_MODEL_VERSION"):
     from backend.history.api import configured_router
     from frontend.static.visual_assets.evidence import quality_overlay, segmentation_mask
 
