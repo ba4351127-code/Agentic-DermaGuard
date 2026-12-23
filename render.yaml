@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: dermaguard-atlas-api
+    runtime: docker
+    plan: free
+    numInstances: 1
+    autoDeployTrigger: "off"
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: FRONTEND_ORIGIN
+        value: https://dermaguard-atlas.vercel.app
+      - key: SEQUENTIAL_MODELS
+        value: "1"
+      - key: SEQUENTIAL_A0
+        value: "1"
+      - key: MODEL_REPO
+        value: bhavna-5/dermaguard-frozen-atlas
+      - key: MODEL_REVISION
+        value: a6cc1c29d4cdcc3fefaa669ab975e31c7b0f0aac
+      - key: MODEL_READ_TOKEN
+        sync: false

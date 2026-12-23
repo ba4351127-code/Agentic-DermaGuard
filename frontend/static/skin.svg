@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 470">
+<title>Illustration of a dermoscopic scan over a skin cross section</title>
+<defs>
+<linearGradient id="t" x2=".8" y2="1"><stop stop-color="#fff1d9"/><stop offset=".54" stop-color="#ffcea8"/><stop offset="1" stop-color="#f5a88a"/></linearGradient>
+<linearGradient id="s"><stop stop-color="#df7864"/><stop offset=".48" stop-color="#ffac94"/><stop offset=".51" stop-color="#ee8777"/><stop offset="1" stop-color="#c65651"/></linearGradient>
+<linearGradient id="g" x2="1" y2=".4"><stop stop-color="#00a9a1" stop-opacity=".45"/><stop offset=".6" stop-color="#a6fff3" stop-opacity=".1"/><stop offset="1" stop-color="#00c1b2" stop-opacity=".42"/></linearGradient>
+<radialGradient id="m"><stop stop-color="#452526"/><stop offset=".7" stop-color="#743b2b"/><stop offset="1" stop-color="#bb6642"/></radialGradient>
+<pattern id="fat" width="37" height="31" patternUnits="userSpaceOnUse"><rect width="37" height="31" fill="#ef935b"/><ellipse cx="9" cy="8" rx="9" ry="8" fill="#ffcf79"/><ellipse cx="27" cy="10" rx="8" ry="10" fill="#ffbb64"/><ellipse cx="13" cy="24" rx="11" ry="7" fill="#ffbd65"/><ellipse cx="32" cy="26" rx="7" ry="6" fill="#ffe396"/></pattern>
+<pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse"><path d="M21 0H0V21" fill="none" stroke="#0bbbaa" opacity=".5"/></pattern>
+<pattern id="pores" width="23" height="19" patternUnits="userSpaceOnUse"><path stroke="#b14d2c" opacity=".3" stroke-linecap="round" stroke-width="2.4" d="M3 4h1m10 10h1"/></pattern>
+<filter id="shadow" x="-40%" y="-60%" width="180%" height="240%"><feGaussianBlur stdDeviation="15"/></filter>
+<filter id="edge" x="-40%" y="-50%" width="180%" height="200%"><feTurbulence baseFrequency=".09" numOctaves="4" result="a"/><feDisplacementMap in="SourceGraphic" in2="a" scale="18"/></filter>
+<path id="plane" d="M103 188Q90 181 103 174L271 88Q285 81 299 88L467 174Q480 181 467 188L299 274Q285 281 271 274Z"/>
+<g id="face">
+<path fill="url(#fat)" d="M0 77H188V136Q185 137 177 137H10Q0 137 0 126Z"/>
+<path fill="#ff9985" d="M0 0H188V96Q178 87 167 100T142 101T116 103T92 97T68 99T39 99T16 99L0 96Z"/>
+<g stroke="#be4754" stroke-width="4" fill="none" stroke-linecap="round"><path d="M3 90Q33 72 50 82T103 80T151 77L187 87M50 81Q32 51 41 39M110 77Q136 70 142 42M129 65L121 51"/><path stroke="#987291" d="M0 79Q25 65 58 75T110 72T187 79M67 74Q90 60 78 42M161 70L169 44"/></g>
+<path fill="#d86459" d="M0 0H188V31Q181 20 175 33T154 33T132 33T109 33T85 33T60 33T36 33T14 33L0 31Z"/>
+<path fill="#ffbe9b" d="M0 0H188V24Q181 13 175 26T154 26T132 26T109 26T85 26T60 26T36 26T14 26L0 24Z"/>
+</g></defs>
+<g fill="none" stroke="#46bcae" opacity=".35"><circle cx="285" cy="231" r="218" stroke-dasharray="3 6"/><circle cx="285" cy="231" r="198"/><path d="M29 231H541M285 0V460" stroke-dasharray="4 8"/></g>
+<use href="#plane" transform="translate(0 164)" fill="#226e66" opacity=".31" filter="url(#shadow)"/>
+<use href="#plane" y="155" fill="#a8e9df" stroke="#40c9b7"/>
+<use href="#plane" y="148" fill="#f1fffd" stroke="#3bbbab"/>
+<use href="#face" transform="matrix(1 .51 0 1 97 181)"/><use href="#face" transform="matrix(-1 .51 0 1 473 181)"/>
+<path d="M97 181L285 277L473 181V308Q473 317 465 321L294 409Q285 413 276 409L105 321Q97 317 97 308Z" fill="url(#s)" opacity=".38"/>
+<use href="#plane" fill="url(#t)" stroke="#ffdcc2" stroke-width="3"/><use href="#plane" fill="url(#pores)"/>
+<g transform="translate(285 181) scale(1 .57)"><ellipse rx="55" ry="50" fill="url(#m)" filter="url(#edge)"/><ellipse rx="34" ry="29" fill="#442428" opacity=".65" filter="url(#edge)"/><circle r="72" fill="none" stroke="white" stroke-width="3" stroke-dasharray="6 5"/></g>
+<path d="M97 181V111L285 207L473 111V181L285 277Z" fill="url(#g)" opacity=".55"/>
+<g transform="translate(0 -70)">
+<use href="#plane" fill="url(#g)" stroke="#00ad9d" stroke-width="2"/>
+<rect transform="matrix(.73 .374 -.73 .374 285 85)" width="256" height="256" fill="url(#grid)"/>
+<ellipse cx="285" cy="181" rx="76" ry="40" fill="none" stroke="white" stroke-width="3"/>
+<path d="M198 181h26m122 0h26M285 127v23m0 62v23" stroke="#008c82" stroke-width="3"/>
+</g>
+<g stroke="#088e84" fill="none" stroke-width="1.6"><path d="M220 94L169 49H65M349 182L421 147H540M369 306L435 342H536"/></g>
+<g fill="#0d9488" stroke="white" stroke-width="3"><circle cx="220" cy="94" r="6"/><circle cx="349" cy="182" r="6"/><circle cx="369" cy="306" r="6"/></g>
+<g fill="white" stroke="#a0dbd3"><rect x="12" y="30" width="137" height="38" rx="10"/><rect x="422" y="128" width="138" height="38" rx="10"/><rect x="416" y="323" width="144" height="38" rx="10"/></g>
+<g font-family="Arial,sans-serif" font-weight="bold" font-size="15" fill="#165451" text-anchor="middle"><text x="80" y="54">AI scan layer</text><text x="491" y="152">Lesion region</text><text x="488" y="347">Skin structure</text></g></svg>

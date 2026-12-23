@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | DermaGuard</title>
+
+    <link rel="stylesheet" href="../static/css/style.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7ff;
+            color: #0F2A44;
+        }
+
+        .auth-page {
+            min-height: 100vh;
+            display: flex;
+            padding: 25px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .auth-wrapper {
+            width: 100%;
+            max-width: 1150px;
+            min-height: 650px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(15, 42, 68, 0.10);
+        }
+
+        /* LEFT PANEL */
+
+        .auth-brand-panel {
+            position: relative;
+            padding: 55px;
+            color: white;
+            background: linear-gradient(145deg,
+                    #0F2A44,
+                    #244d79,
+                    #7468d9);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .brand-logo {
+            font-size: 25px;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+
+        .brand-logo span {
+            color: #b9c9ff;
+        }
+
+        .brand-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand-tag {
+            display: inline-block;
+            padding: 9px 15px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.13);
+            font-size: 11px;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+        }
+
+        .brand-content h1 {
+            font-size: 43px;
+            line-height: 1.2;
+            margin-bottom: 20px;
+        }
+
+        .brand-content p {
+            color: #d9e5ff;
+            font-size: 15px;
+            line-height: 1.8;
+            max-width: 400px;
+        }
+
+        .medical-visual {
+            width: 230px;
+            height: 230px;
+            border-radius: 50%;
+            margin: 35px auto 0;
+            background: radial-gradient(circle,
+                    #f4b8c8 0 16%,
+                    #eaa4b8 17% 28%,
+                    #f4c9d5 29% 42%,
+                    #b9b9ff 43% 65%,
+                    rgba(255, 255, 255, 0.12) 66%);
+            box-shadow: 0 0 65px rgba(196, 175, 255, 0.35);
+        }
+
+        .brand-footer {
+            color: #d9e5ff;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        /* RIGHT PANEL */
+
+        .auth-form-panel {
+            padding: 50px 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-heading {
+            margin-bottom: 25px;
+        }
+
+        .form-heading span {
+            color: #537dff;
+            font-size: 11px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        .form-heading h2 {
+            font-size: 35px;
+            margin: 13px 0;
+        }
+
+        .form-heading p {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 9px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #dce3f0;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            background: #fbfcff;
+        }
+
+        .form-group input:focus {
+            border-color: #6487ff;
+            box-shadow: 0 0 0 3px rgba(100, 135, 255, 0.10);
+        }
+
+        .terms {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            color: #64748b;
+            font-size: 12px;
+            line-height: 1.5;
+            margin: 5px 0 22px;
+        }
+
+        .terms input {
+            margin-top: 2px;
+        }
+
+        .terms a,
+        .login-link a {
+            color: #537dff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .signup-button {
+            width: 100%;
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            color: white;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            background: linear-gradient(90deg, #4778ff, #c77bdb);
+            box-shadow: 0 8px 20px rgba(92, 112, 255, 0.20);
+        }
+
+        .signup-button:hover {
+            opacity: 0.92;
+        }
+
+        .login-link {
+            text-align: center;
+            color: #718096;
+            font-size: 13px;
+            margin-top: 25px;
+        }
+
+        .back-home {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 13px;
+        }
+
+        .back-home a {
+            color: #64748b;
+            text-decoration: none;
+        }
+
+        .demo-message {
+            color: #537dff;
+            font-size: 12px;
+            margin-top: 14px;
+            text-align: center;
+        }
+
+        @media(max-width: 800px) {
+            .auth-page {
+                padding: 12px;
+            }
+
+            .auth-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .auth-brand-panel {
+                padding: 35px;
+                min-height: 400px;
+            }
+
+            .brand-content h1 {
+                font-size: 32px;
+            }
+
+            .medical-visual {
+                width: 150px;
+                height: 150px;
+            }
+
+            .auth-form-panel {
+                padding: 40px 28px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="auth-page">
+
+        <div class="auth-wrapper">
+
+            <!-- LEFT BRANDING PANEL -->
+
+            <section class="auth-brand-panel">
+
+                <a href="home.html" class="brand-logo">
+                    ✳ Derma<span>Guard</span>
+                </a>
+
+                <div class="brand-content">
+
+                    <span class="brand-tag">
+                        INTELLIGENT SKIN SCREENING
+                    </span>
+
+                    <h1>
+                        Your skin.<br>
+                        Your health.<br>
+                        Smarter insights.
+                    </h1>
+
+                    <p>
+                        Create your DermaGuard account and explore
+                        an AI-powered multi-agent platform designed
+                        to support structured skin lesion screening.
+                    </p>
+
+                    <div class="medical-visual"></div>
+
+                </div>
+
+                <p class="brand-footer">
+                    AI-assisted screening support, not a medical diagnosis.
+                    <br>
+                    © 2026 DermaGuard
+                </p>
+
+            </section>
+
+
+            <!-- RIGHT SIGNUP PANEL -->
+
+            <section class="auth-form-panel">
+
+                <div class="form-heading">
+
+                    <span>GET STARTED</span>
+
+                    <h2>Create your account</h2>
+
+                    <p>
+                        Join DermaGuard to access your personal screening dashboard.
+                    </p>
+
+                </div>
+
+                <form id="signupForm">
+
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+
+                        <input type="text" id="fullName" placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+
+                        <input type="email" id="email" placeholder="Enter your email" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">Password</label>
+
+                        <input type="password" id="password" placeholder="Create a password" minlength="8" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password</label>
+
+                        <input type="password" id="confirmPassword" placeholder="Confirm your password" minlength="8"
+                            required>
+                    </div>
+
+                    <label class="terms">
+                        <input type="checkbox" id="terms" required>
+
+                        <span>
+                            I agree to the Terms of Service and acknowledge
+                            that DermaGuard is a screening-support tool,
+                            not a medical diagnosis.
+                        </span>
+                    </label>
+
+                    <button type="submit" class="signup-button">
+                        Create Account →
+                    </button>
+
+                    <p id="signupMessage" class="demo-message"></p>
+
+                </form>
+
+                <p class="login-link">
+                    Already have an account?
+                    <a href="login.html">Login</a>
+                </p>
+
+                <div class="back-home">
+                    <a href="home.html">← Back to Home</a>
+                </div>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <script>
+
+        document.getElementById("signupForm").addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const fullName = document.getElementById("fullName").value.trim();
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirmPassword").value;
+            const message = document.getElementById("signupMessage");
+
+            message.textContent = "";
+
+            if (!fullName) {
+                message.textContent = "Please enter your full name.";
+                return;
+            }
+
+            if (password.length < 8) {
+                message.textContent = "Password must contain at least 8 characters.";
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                message.textContent = "Passwords do not match.";
+                return;
+            }
+
+            if (!document.getElementById("terms").checked) {
+                message.textContent = "Please accept the Terms of Service.";
+                return;
+            }
+
+            message.textContent =
+                "Signup interface validated. Backend registration is not connected yet.";
+        });
+
+    </script>
+
+</body>
+
+</html>

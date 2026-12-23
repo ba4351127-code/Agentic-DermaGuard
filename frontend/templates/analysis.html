@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Screening report | Agentic-DermaGuard</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <script defer src="/static/js/main.js"></script>
+  </head>
+  <body data-page="analysis">
+    <header></header>
+    <main>
+      <div class="work">
+        <div class="between">
+          <h1>Screening report</h1>
+          <div class="actions">
+            <button id="print" class="plain">
+              <i data-icon="printer"></i>Print report</button
+            ><a class="btn analysis-back-button" href="upload.html"
+              ><i data-icon="plus"></i>Start New Screening</a
+            >
+          </div>
+        </div>
+        <section id="missing">
+          <i data-icon="file-scan"></i>
+          <h2>No screening in this tab</h2>
+          <p>Start a new screening to generate an evidence report.</p>
+        </section>
+        <div id="report" hidden>
+          <section id="decision">
+            <div class="meta">
+              Final decision<strong id="decisionValue"></strong>
+            </div>
+            <div>
+              <h2 id="advice"></h2>
+              <p id="reason"></p>
+            </div>
+          </section>
+          <div class="results">
+            <section class="viewer">
+              <div class="toolhead">
+                <i data-icon="scan"></i>
+                <h2>Submitted image</h2>
+              </div>
+              <div class="viewport">
+                <img id="uploadedImage" alt="Submitted dermoscopic image" />
+              </div>
+              <div class="tools">
+                <button
+                  type="button"
+                  data-tip="Zoom out"
+                  aria-label="Zoom out"
+                  id="minus"
+                >
+                  <i data-icon="zoom-out"></i></button
+                ><output id="scale">100%</output
+                ><button
+                  type="button"
+                  data-tip="Zoom in"
+                  aria-label="Zoom in"
+                  id="plus"
+                >
+                  <i data-icon="zoom-in"></i></button
+                ><button
+                  type="button"
+                  data-tip="Fit image"
+                  aria-label="Fit image"
+                  id="fit"
+                >
+                  <i data-icon="expand"></i>
+                </button>
+              </div>
+            </section>
+            <section class="output">
+              <div class="toolhead">
+                <i data-icon="layers"></i>
+                <h2>Ensemble output</h2>
+              </div>
+              <div id="scores"></div>
+            </section>
+            <section class="rationale">
+              <div class="toolhead">
+                <i data-icon="clipboard-check"></i>
+                <h2>Final rationale</h2>
+              </div>
+              <ul id="rationaleList"></ul>
+            </section>
+          </div>
+          <section id="evidence">
+            <div class="between">
+              <h2>Agent evidence</h2>
+              <div id="jump" role="group" aria-label="Jump to agent"></div>
+            </div>
+            <div id="agents"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer></footer>
+  </body>
+</html>

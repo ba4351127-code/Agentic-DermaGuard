@@ -1,0 +1,213 @@
+{
+  "INVALID_INPUT": {
+    "image_id": "invalid-10x10",
+    "prediction": null,
+    "decision": "INVALID_INPUT",
+    "confidence": null,
+    "class_probabilities": {},
+    "agents": {
+      "A0": {
+        "status": "INVALID",
+        "valid": false,
+        "score": null,
+        "ood_ratio": null,
+        "reason_code": "TOO_SMALL",
+        "reason": "The image is too small (10x10); the shorter side must be at least 100 px.",
+        "model_version": "a0-v1",
+        "agent_id": "A0"
+      }
+    },
+    "rationale": [
+      "The image is too small (10x10); the shorter side must be at least 100 px."
+    ]
+  },
+  "RE_IMAGE": {
+    "image_id": "ISIC_0024354",
+    "prediction": null,
+    "decision": "RE_IMAGE",
+    "confidence": null,
+    "class_probabilities": {},
+    "agents": {
+      "A0": {
+        "status": "VALID",
+        "valid": true,
+        "score": 0.9999992349800142,
+        "ood_ratio": 0.363169401884079,
+        "reason_code": "OK",
+        "reason": "The image looks like a dermoscopic skin-lesion image.",
+        "model_version": "a0-v1",
+        "agent_id": "A0"
+      },
+      "A1": {
+        "agent_id": "A1",
+        "quality_status": "FAIL",
+        "quality_score": 0.75,
+        "issues": [
+          "blurry"
+        ],
+        "reasons": [
+          "blurry"
+        ],
+        "metrics": {
+          "laplacian_variance": 40.19483408199058,
+          "mean_brightness": 181.92251275510205,
+          "contrast": 11.132980478585777,
+          "dark_fraction": 0.0,
+          "glare_fraction": 0.0,
+          "hair_fraction": 0.0029496173469387753
+        }
+      }
+    },
+    "rationale": [
+      "blurry"
+    ]
+  },
+  "REFER": {
+    "image_id": "ISIC_0025661",
+    "prediction": "bcc",
+    "decision": "REFER",
+    "confidence": 0.9944722056388855,
+    "class_probabilities": {
+      "akiec": 0.0019137233030050993,
+      "bcc": 0.9944722056388855,
+      "bkl": 0.002093130722641945,
+      "df": 0.00042679422767832875,
+      "mel": 0.0004584503185469657,
+      "nv": 0.00024255803145933896,
+      "vasc": 0.00039314263267442584
+    },
+    "agents": {
+      "A0": {
+        "status": "VALID",
+        "valid": true,
+        "score": 0.9999964538472661,
+        "ood_ratio": 0.3284538686275482,
+        "reason_code": "OK",
+        "reason": "The image looks like a dermoscopic skin-lesion image.",
+        "model_version": "a0-v1",
+        "agent_id": "A0"
+      },
+      "A1": {
+        "agent_id": "A1",
+        "quality_status": "PASS",
+        "quality_score": 0.75,
+        "issues": [
+          "hair/ruler obstruction"
+        ],
+        "reasons": [
+          "hair/ruler obstruction"
+        ],
+        "metrics": {
+          "laplacian_variance": 596.7251743696372,
+          "mean_brightness": 160.02110570790816,
+          "contrast": 33.25073084764318,
+          "dark_fraction": 0.007095025510204082,
+          "glare_fraction": 0.001175860969387755,
+          "hair_fraction": 0.2166374362244898
+        }
+      },
+      "A2": {
+        "agent_id": "A2",
+        "predicted_class": "bcc",
+        "confidence": 0.9944722056388855,
+        "class_probabilities": {
+          "akiec": 0.0019137233030050993,
+          "bcc": 0.9944722056388855,
+          "bkl": 0.002093130722641945,
+          "df": 0.00042679422767832875,
+          "mel": 0.0004584503185469657,
+          "nv": 0.00024255803145933896,
+          "vasc": 0.00039314263267442584
+        },
+        "margin": 0.9923790693283081,
+        "top3": [
+          {
+            "label": "bcc",
+            "prob": 0.9944722056388855
+          },
+          {
+            "label": "bkl",
+            "prob": 0.002093130722641945
+          },
+          {
+            "label": "akiec",
+            "prob": 0.0019137233030050993
+          }
+        ],
+        "model_version": "a2-ensemble-v1"
+      },
+      "A3": {
+        "agent_id": "A3",
+        "suspicion_score": 0.3534253352830635,
+        "reliability_flags": [],
+        "conflict_flags": [],
+        "feature_evidence": {
+          "available": true,
+          "segmentation_method": "border-brightness threshold heuristic",
+          "features": {
+            "asymmetry": 0.0482,
+            "border_irregularity": 0.6228,
+            "circularity": 0.3772,
+            "color_std": 31.6146,
+            "color_variation": 0.3952,
+            "lesion_area_fraction": 0.0241
+          },
+          "limitations": [
+            "Lesion segmentation is heuristic and may be inaccurate.",
+            "Visual features are not a clinical diagnosis.",
+            "Suspicion score is not a clinically validated probability."
+          ]
+        }
+      },
+      "A4": {
+        "agent_id": "A4",
+        "status": "READY",
+        "context_evidence": [],
+        "risk_indicator": "UNKNOWN",
+        "missing_field_flags": [
+          "age",
+          "sex",
+          "lesion_location"
+        ],
+        "invalid_field_flags": [],
+        "conflict_flags": []
+      },
+      "A5": {
+        "agent_id": "A5",
+        "safety_flag": "SAFETY_FLAG",
+        "veto_auto_triage": true,
+        "triggers": [
+          "LESION_THRESHOLD_UNSET",
+          "CONTEXT_FIELDS_MISSING"
+        ],
+        "justification": [
+          "The lesion review threshold has not been selected on validation data.",
+          "A4 reports missing fields: age, sex, lesion_location"
+        ]
+      },
+      "A6": {
+        "agent_id": "A6",
+        "predicted_label": "bcc",
+        "triage_decision": "REFER",
+        "rationale": [
+          "A1 image quality: PASS.",
+          "A2 prediction: bcc.",
+          "A5 safety cleared: False.",
+          "A2 confidence: 0.994.",
+          "A4 context fields missing: age, sex, lesion_location",
+          "A3 suspicion score: 0.353.",
+          "Policy: A5 safety clearance is missing or vetoed."
+        ]
+      }
+    },
+    "rationale": [
+      "A1 image quality: PASS.",
+      "A2 prediction: bcc.",
+      "A5 safety cleared: False.",
+      "A2 confidence: 0.994.",
+      "A4 context fields missing: age, sex, lesion_location",
+      "A3 suspicion score: 0.353.",
+      "Policy: A5 safety clearance is missing or vetoed."
+    ]
+  }
+}
