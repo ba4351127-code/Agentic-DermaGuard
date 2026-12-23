@@ -1,3 +1,4 @@
+import os
 import re
 import io
 from PIL import Image
@@ -31,10 +32,11 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5500",
         "http://127.0.0.1:5500",
+        "https://dermaguard-atlas.vercel.app",
     ],
     allow_credentials=False,
-    allow_methods=["GET", "POST"],
-    allow_headers=["Content-Type"],
+    allow_methods=["GET", "POST", "DELETE"],
+    allow_headers=["Authorization", "Content-Type", "Last-Event-ID"],
 )
 
 
@@ -128,3 +130,23 @@ async def predict(
                 "message": "Image analysis failed internally.",
             },
         ) from exc
+
+
+_V2_REQUIRED_ENV = (
+    "SUPABASE_URL",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "DERMAGUARD_HISTORY_DB",
+    "DERMAGUARD_MODEL_VERSION",
+)
+if all(os.getenv(key) for key in _V2_REQUIRED_ENV):
+    from backend.history.api import configured_router
+    from frontend.static.visual_assets.evidence import quality_overlay, segmentation_mask
+
+    app.include_router(
+        configured_router(
+            visuals={
+                "quality_overlay": quality_overlay,
+                "segmentation_mask": segmentation_mask,
+            }
+        )
+    )
