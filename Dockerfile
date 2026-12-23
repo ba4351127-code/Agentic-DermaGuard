@@ -5,6 +5,7 @@ WORKDIR /home/app/service
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.14.1+cpu torchvision==0.29.1+cpu && pip check
 COPY backend/ backend/
+COPY frontend/static/visual_assets/ frontend/static/visual_assets/
 COPY data/dataset_info.json data/
 COPY server.py model_init.py manifest.json ./
 ENV MALLOC_ARENA_MAX=2 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1

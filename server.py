@@ -21,20 +21,19 @@ a0_validation._get_agent()
 if len(a2_diagnosis._get_agent().models) != 5:
     raise RuntimeError("Incomplete ensemble")
 print("Verified nine artifacts. A0 and all five A2 models ready.", flush=True)
-origin = os.environ["FRONTEND_ORIGIN"]
-if origin != "https://dermaguard-atlas.vercel.app":
-    raise RuntimeError("Unexpected frontend origin")
+origin = os.environ.get("FRONTEND_ORIGIN", "https://dermaguard-phase2.vercel.app").strip()
 gate = asyncio.Semaphore(1)
 limit = settings.max_image_bytes + 65536
 MultiPartParser.spool_max_size = limit
 
 @app.middleware("http")
 async def protect(request, call_next):
-    if request.url.path not in ("/health", "/predict"):
+    path = request.url.path
+    if path not in ("/health", "/predict") and not path.startswith("/api/v2/"):
         return Response(status_code=404)
     if request.headers.get("origin", origin) != origin:
         return Response(status_code=403)
-    if request.url.path == "/predict":
+    if path == "/predict":
         size = request.headers.get("content-length", "")
         if not size.isdecimal() or len(size) > 9 or int(size) > limit:
             return JSONResponse({"detail":"Upload a file under 10 MB."}, 413)
@@ -48,5 +47,9 @@ async def protect(request, call_next):
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
 
-app.add_middleware(CORSMiddleware, allow_origins=[origin],
-                   allow_methods=["GET","POST"], allow_headers=["Content-Type"])
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[origin],
+    allow_methods=["GET", "POST", "DELETE"],
+    allow_headers=["Authorization", "Content-Type", "Last-Event-ID"],
+)
